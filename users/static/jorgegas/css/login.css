@@ -1,0 +1,361 @@
+/* ==========================================================================
+   JORGEGAS · Portal Administrativo · Login
+   Tema oscuro alineado al Design System de la experiencia de juego.
+   La autenticación y el formulario de Django permanecen intactos.
+   ========================================================================== */
+
+:root {
+  --jg-naranja: #ff6b00;
+  --jg-brillo: #ff9500;
+  --jg-oscuro: #c2410c;
+  --jg-fondo: #0f1014;
+  --jg-tarjeta: #191b23;
+  --jg-superficie: #242630;
+  --jg-texto: #f8fafc;
+  --jg-suave: #94a3b8;
+}
+
+body.login { background: var(--jg-fondo) !important; }
+.jg-login-screen *,
+.jg-login-screen *::before,
+.jg-login-screen *::after { box-sizing: border-box !important; }
+#content { padding: 0 !important; }
+
+.jg-login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  position: relative;
+  overflow: hidden;
+  background: radial-gradient(circle at 18% 0%, #7c2d12 0%, transparent 45%),
+    radial-gradient(circle at 92% 100%, #431407 0%, transparent 50%),
+    linear-gradient(150deg, #2a1006 0%, var(--jg-fondo) 65%);
+  background-attachment: fixed;
+}
+
+.jg-flame {
+  position: absolute;
+  width: 340px;
+  height: 340px;
+  opacity: 0.12;
+  pointer-events: none;
+  z-index: 1;
+  animation: jg-admin-llama 4.5s ease-in-out infinite;
+}
+.jg-flame svg { width: 100%; height: 100%; display: block; }
+.jg-flame--tl { top: -70px; right: -30px; }
+.jg-flame--br { bottom: -90px; left: -50px; animation-delay: -2.2s; }
+
+@keyframes jg-admin-llama {
+  0%, 100% { transform: scaleY(1) translateY(0); opacity: 0.1; }
+  50% { transform: scaleY(1.06) translateY(-4px); opacity: 0.18; }
+}
+
+.jg-login-card {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 460px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 149, 0, 0.28);
+  background: var(--jg-tarjeta);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 60px rgba(255, 107, 0, 0.12);
+  animation: jg-admin-entrar 500ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes jg-admin-entrar {
+  from { opacity: 0; transform: translateY(16px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.jg-login-header {
+  width: 100%;
+  max-width: 100%;
+  padding: 38px 32px 30px;
+  text-align: center;
+  background: linear-gradient(135deg, #431407 0%, var(--jg-oscuro) 55%, var(--jg-naranja) 100%);
+}
+
+.jg-login-logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 14px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
+}
+.jg-login-logo svg { width: 42px; height: 42px; display: block; }
+
+.jg-logo-word {
+  display: block;
+  margin-top: 12px;
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  font-size: 13px;
+}
+
+.jg-login-title {
+  color: #fff;
+  font-size: 27px;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 8px;
+}
+
+.jg-login-subtitle {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0;
+}
+
+.jg-wave { display: block; width: 100%; height: 42px; }
+
+.jg-login-body { background: var(--jg-tarjeta); padding: 32px 32px 24px; }
+
+.jg-field { margin-bottom: 18px; }
+.jg-label { display: block; font-size: 13px; font-weight: 600; color: var(--jg-suave); margin-bottom: 7px; }
+.jg-input { position: relative; }
+.jg-input-icon {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 20px;
+  height: 20px;
+  color: var(--jg-brillo);
+  pointer-events: none;
+}
+
+.jg-field input[type="text"],
+.jg-field input[type="email"],
+.jg-field input[type="password"] {
+  width: 100%;
+  padding: 13px 44px 13px 42px;
+  font-size: 15px;
+  color: var(--jg-texto);
+  background: var(--jg-superficie);
+  border: 1.5px solid rgba(255, 149, 0, 0.28);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+.jg-field input::placeholder { color: #64748b; }
+.jg-field input:focus {
+  border-color: var(--jg-naranja);
+  box-shadow: 0 0 0 4px rgba(255, 107, 0, 0.18);
+  background: #2a2d38;
+}
+.jg-field input[type="password"] { padding-right: 48px; }
+.jg-input--password { position: relative; }
+
+.jg-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  color: var(--jg-brillo);
+  cursor: pointer;
+  border-radius: 10px;
+}
+.jg-toggle:hover { background: rgba(255, 107, 0, 0.14); }
+
+.jg-field--error input { border-color: #ef4444; background: rgba(239, 68, 68, 0.1); }
+.jg-error {
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  color: #fca5a5;
+  padding: 11px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.jg-submit-row { margin-top: 22px; }
+.jg-btn {
+  width: 100%;
+  padding: 14px 20px;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--jg-naranja), var(--jg-brillo));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 12px 26px rgba(255, 107, 0, 0.32);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.jg-btn:hover { filter: brightness(1.06); transform: translateY(-1px); box-shadow: 0 16px 30px rgba(255, 107, 0, 0.42); }
+.jg-btn:focus-visible { outline: 3px solid rgba(255, 149, 0, 0.5); outline-offset: 2px; }
+.jg-btn:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+
+.jg-btn .jg-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: jg-spin 0.7s linear infinite;
+  vertical-align: -3px;
+  margin-right: 8px;
+}
+@keyframes jg-spin { to { transform: rotate(360deg); } }
+
+.jg-access-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: var(--jg-suave);
+  font-size: 12.5px;
+  text-align: center;
+}
+.jg-login-footer {
+  background: var(--jg-tarjeta);
+  border-top: 1px solid rgba(255, 149, 0, 0.16);
+  padding: 14px 20px;
+  text-align: center;
+  color: var(--jg-suave);
+  font-size: 12px;
+}
+
+.login #container { min-width: 0 !important; }
+.login #content { border: 0 !important; box-shadow: none !important; }
+#header.jg-header,
+.login #header {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: 0 !important;
+  color: #fff;
+}
+#header.jg-header #branding { float: none; }
+
+.jg-header { background: transparent; color: #fff; }
+.jg-header-branding { padding: 18px 24px; display: flex; align-items: center; }
+.jg-header-branding a { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+.jg-header-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--jg-naranja), var(--jg-brillo));
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+}
+.jg-header-name { font-weight: 800; letter-spacing: 0.18em; font-size: 14px; }
+
+@media (max-width: 640px) {
+  .jg-login-screen { padding: 20px 12px; }
+  .jg-login-card { max-width: 100%; }
+  .jg-login-header { padding: 30px 22px 26px; }
+  .jg-login-title { font-size: 22px; }
+  .jg-login-body { padding: 24px 20px 20px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-login-card, .jg-flame, .jg-btn .jg-spinner { animation: none !important; }
+  .jg-btn, .jg-field input { transition: none !important; }
+}
+
+/* ==========================================================================
+   Acabado tipo Apple para el acceso administrativo.
+   ========================================================================== */
+
+.jg-login-screen {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 149, 0, 0.2), transparent 38%),
+    radial-gradient(circle at 88% 92%, rgba(139, 92, 246, 0.16), transparent 42%),
+    #000 !important;
+}
+
+.jg-flame { display: none; }
+
+.jg-login-card {
+  border-radius: 34px !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  background: rgba(28, 28, 30, 0.78) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 24px 70px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: saturate(180%) blur(22px);
+  -webkit-backdrop-filter: saturate(180%) blur(22px);
+}
+
+.jg-login-header {
+  background: transparent !important;
+  padding-bottom: 12px;
+}
+
+.jg-login-logo {
+  width: 96px;
+  height: 96px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.jg-login-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.jg-login-subtitle {
+  text-transform: none;
+  letter-spacing: -0.01em;
+  font-size: 0.95rem;
+}
+
+.jg-field input[type="text"],
+.jg-field input[type="password"] {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 14px !important;
+  color: #f5f5f7 !important;
+}
+
+.jg-field input:focus {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+
+.jg-label { color: #98989f; }
+
+.jg-btn {
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #ff8a1f, #ff6b00) !important;
+  box-shadow: 0 8px 20px rgba(255, 107, 0, 0.22) !important;
+}
+
+.jg-login-body,
+.jg-login-footer {
+  background: transparent !important;
+}
+
+.jg-access-note,
+.jg-login-footer { color: #98989f; }
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-login-screen, .jg-login-card { animation: none !important; }
+}

@@ -1,0 +1,10 @@
+/* Design System JORGEGAS: se importa después de Tailwind. */
+@import "./tokens.css";
+@import "./game.css";
+@import "./legacy.css";
+@import "./login.css";
+@import "./bodega.css";
+@import "./theme.css";
+@import "./simple.css";
+@import "./facil.css";
+@import "./apple.css";

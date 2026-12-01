@@ -1,0 +1,5 @@
+/* Resets y utilidades de Tailwind. El Design System se carga después desde
+   styles/index.css (ver main.jsx) para que sus tokens prevalezcan. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

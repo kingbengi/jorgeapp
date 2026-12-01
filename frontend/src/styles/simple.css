@@ -1,0 +1,193 @@
+/* ==========================================================================
+   JORGEGAS · Vista simple
+   Tarjetas grandes, lenguaje cercano y un solo objetivo por pantalla.
+   ========================================================================== */
+
+.jg-simple-hero {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-5);
+  flex-wrap: wrap;
+  padding: var(--sp-6);
+  margin-bottom: var(--sp-5);
+  border-radius: 30px;
+  border: 1px solid var(--borde-fuerte);
+  background: linear-gradient(130deg, rgba(255, 107, 0, 0.2), var(--tarjeta) 55%, rgba(139, 92, 246, 0.12));
+  box-shadow: var(--brillo), var(--sombra-suave);
+  animation: jg-entrar 450ms both;
+}
+
+.jg-simple-hero::after {
+  content: "";
+  position: absolute;
+  right: -70px;
+  top: -100px;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 149, 0, 0.2), transparent 68%);
+  pointer-events: none;
+}
+
+.jg-simple-avatar {
+  width: 88px;
+  height: 88px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 28px;
+  background: var(--degradado-naranja);
+  color: #fff;
+  font-size: 2rem;
+  font-weight: 900;
+  box-shadow: 0 14px 30px rgba(255, 107, 0, 0.35);
+}
+
+.jg-simple-saludo { flex: 1; min-width: 220px; }
+.jg-simple-saludo h1 { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.jg-simple-saludo p { color: var(--texto-suave); font-size: 0.9rem; margin-top: 4px; }
+
+.jg-simple-nivel {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  margin-top: var(--sp-3);
+}
+.jg-simple-nivel .jg-chip { font-size: 0.8rem; padding: 6px 12px; }
+
+.jg-simple-barra {
+  flex: 1 1 260px;
+  min-width: 220px;
+  padding: var(--sp-4);
+  border-radius: 22px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+}
+.jg-simple-barra__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-2);
+  font-size: 0.85rem;
+}
+.jg-simple-barra .jg-barra { height: 14px; }
+.jg-simple-barra small { display: block; margin-top: 8px; color: var(--texto-suave); font-size: 0.75rem; }
+
+.jg-simple-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-4);
+  margin-bottom: var(--sp-5);
+}
+
+.jg-simple-tile {
+  position: relative;
+  overflow: hidden;
+  min-height: 158px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  padding: var(--sp-5);
+  text-align: left;
+  border-radius: 26px;
+  border: 2px solid var(--borde);
+  background: var(--tarjeta);
+  box-shadow: var(--sombra-suave);
+  transition: transform var(--transicion), border-color var(--transicion), box-shadow var(--transicion);
+}
+.jg-simple-tile:hover {
+  transform: translateY(-4px);
+  border-color: var(--borde-fuerte);
+  box-shadow: 0 16px 34px rgba(255, 107, 0, 0.16);
+}
+.jg-simple-tile::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -40px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--tile-color, rgba(255, 107, 0, 0.18)), transparent 68%);
+  pointer-events: none;
+}
+.jg-simple-tile__icono {
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 20px;
+  color: var(--tile-color, var(--naranja-brillo));
+  background: var(--tile-bg, rgba(255, 107, 0, 0.12));
+}
+.jg-simple-tile strong { font-size: 1.15rem; }
+.jg-simple-tile small { color: var(--texto-suave); font-size: 0.78rem; }
+
+.jg-simple-lista { display: grid; gap: var(--sp-3); }
+.jg-simple-item {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: 20px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+}
+.jg-simple-item__icono {
+  width: 46px;
+  height: 46px;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(139, 92, 246, 0.14);
+  color: var(--xp);
+}
+.jg-simple-item__cuerpo { flex: 1; min-width: 0; }
+.jg-simple-item__cuerpo strong { display: block; font-size: 0.95rem; }
+.jg-simple-item__cuerpo small { color: var(--texto-suave); font-size: 0.75rem; }
+.jg-simple-item .jg-barra { height: 10px; margin-top: 8px; }
+
+.jg-simple-medallas { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+.jg-simple-medalla {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 110px;
+  padding: var(--sp-3);
+  border-radius: 18px;
+  border: 1px solid var(--borde);
+  background: var(--tarjeta);
+  text-align: center;
+}
+.jg-simple-medalla span {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 193, 7, 0.14);
+  color: var(--oro);
+}
+.jg-simple-medalla small { font-size: 0.72rem; font-weight: 700; }
+
+.jg-simple-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin: var(--sp-6) 0 var(--sp-3);
+}
+.jg-simple-titulo h2 { font-size: 1.15rem; }
+
+@media (max-width: 560px) {
+  .jg-simple-hero { padding: var(--sp-4); border-radius: 24px; }
+  .jg-simple-avatar { width: 68px; height: 68px; border-radius: 22px; font-size: 1.5rem; }
+  .jg-simple-tile { min-height: 130px; padding: var(--sp-4); }
+}

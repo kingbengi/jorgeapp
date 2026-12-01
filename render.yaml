@@ -1,0 +1,33 @@
+# Blueprint de Render: crea el servicio web (Docker) y la base PostgreSQL.
+# Al conectar el repositorio, Render lee este archivo automáticamente.
+databases:
+  - name: jorgegas-db
+    databaseName: jorgegas
+    user: jorgegas
+    plan: free
+
+services:
+  - type: web
+    name: jorgegas
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_DEBUG
+        value: "False"
+      # Genera una clave con:
+      #   python -c "from django.core.management.utils import get_random_secret_key as g; print(g())"
+      - key: DJANGO_SECRET_KEY
+        sync: false
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jorgegas-db
+          property: connectionString
+    # Descomenta para conservar fotos subidas (media/) entre despliegues.
+    # Requiere plan de pago; en el plan gratuito el disco es efímero.
+    # disk:
+    #   name: media
+    #   mountPath: /app/media
+    #   sizeGB: 1

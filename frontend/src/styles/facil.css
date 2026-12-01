@@ -1,0 +1,142 @@
+/* ==========================================================================
+   JORGEGAS · Lectura fácil en todos los módulos
+   Textos grandes, botones generosos y tablas cómodas sin cambiar datos.
+   ========================================================================== */
+
+.jg-card,
+.jg-panel,
+.panel {
+  padding: var(--sp-6);
+  border-radius: 22px;
+}
+
+.jg-card h2,
+.jg-panel h2,
+.panel h2,
+.jg-simple-titulo h2 {
+  font-size: 1.25rem;
+  line-height: 1.25;
+}
+
+.jg-panel__sub,
+.jg-muted,
+.jg-nota-legal,
+.jg-lista small,
+.jg-panel__head small {
+  font-size: 0.88rem !important;
+  line-height: 1.5;
+}
+
+.jg-section-title {
+  font-size: 0.85rem;
+}
+
+/* Botones y chips con área de toque amplia. */
+.jg-btn,
+.btn,
+button.jg-chip,
+.jg-mision button,
+.jg-panel button:not(.jg-icon-btn) {
+  min-height: 42px;
+  font-size: 0.92rem;
+}
+
+.jg-chip {
+  padding: 7px 13px;
+  font-size: 0.82rem;
+}
+
+.jg-barra,
+.barra-progreso {
+  height: 12px;
+}
+
+.jg-barra > span,
+.barra-progreso span {
+  min-height: 12px;
+}
+
+/* Listas y tarjetas más respiradas. */
+.jg-lista li {
+  padding: 14px 16px;
+  font-size: 0.95rem;
+}
+
+.jg-mision,
+.jg-simple-item,
+.jg-logro,
+.jg-cilindro,
+.jg-stat {
+  padding: var(--sp-5);
+}
+
+.jg-stat__valor {
+  font-size: 1.7rem;
+}
+
+.jg-vacio {
+  padding: 40px 20px;
+}
+
+.jg-vacio strong {
+  font-size: 1.15rem;
+}
+
+.jg-vacio p {
+  font-size: 0.95rem;
+}
+
+/* Tablas legibles y con desplazamiento horizontal en pantallas pequeñas. */
+.tabla {
+  font-size: 0.95rem;
+}
+
+.tabla th,
+.tabla td {
+  padding: 14px 12px;
+}
+
+.tabla th {
+  font-size: 0.78rem;
+}
+
+.tabla-scroll {
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabla-scroll .tabla {
+  min-width: 620px;
+}
+
+/* Etiquetas diminutas que usan algunos módulos operativos. */
+[class*="text-[10px]"],
+[class*="text-[11px]"],
+[class*="text-[8px]"] {
+  font-size: 0.8rem !important;
+  letter-spacing: 0.02em !important;
+}
+
+[class*="text-[9px]"] {
+  font-size: 0.72rem !important;
+}
+
+/* Foco muy visible para navegación con teclado. */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid var(--naranja-brillo);
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .jg-card,
+  .jg-panel,
+  .panel {
+    padding: var(--sp-4);
+  }
+
+  .jg-panel__head {
+    gap: var(--sp-2);
+  }
+}

@@ -1,0 +1,124 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}JORGEGAS · Administración del Sistema{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static "admin/css/login.css" %}">
+<link rel="stylesheet" href="{% static "jorgegas/css/login.css" %}">
+{{ form.media }}
+{% endblock %}
+
+{% block extrahead %}
+<script src="{% static "jorgegas/js/login.js" %}"></script>
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block header %}
+<header id="header" class="jg-header">
+  <div id="branding" class="jg-header-branding">
+    <a href="{% url 'admin:index' %}">
+      <span class="jg-header-logo">JG</span>
+      <span class="jg-header-name">JORGEGAS</span>
+    </a>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="jg-login-screen">
+  <div class="jg-flame jg-flame--tl" aria-hidden="true">
+    <svg class="jg-flame-svg" viewBox="0 0 64 64" width="340" height="340" fill="none">
+      <path d="M32 60C25 52 17 45 17 34C17 24 24 18 30 22C33 25 35 30 35 35C35 40 29 44 22 49C15 54 9 57 9 60C9 60 20 52 32 60Z" fill="#FF8500" opacity="0.55"/>
+    </svg>
+  </div>
+  <div class="jg-flame jg-flame--br" aria-hidden="true">
+    <svg class="jg-flame-svg" viewBox="0 0 64 64" width="380" height="380" fill="none">
+      <path d="M32 60C25 52 17 45 17 34C17 24 24 18 30 22C33 25 35 30 35 35C35 40 29 44 22 49C15 54 9 57 9 60C9 60 20 52 32 60Z" fill="#FF6B00" opacity="0.4"/>
+    </svg>
+  </div>
+
+  <div class="jg-login-card">
+    <div class="jg-login-header">
+      <div class="jg-login-logo">
+        <svg class="jg-flame-svg" viewBox="0 0 64 64" width="42" height="42" fill="none">
+          <defs>
+            <linearGradient id="jg-flame-grad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#FF8500" />
+              <stop offset="1" stop-color="#C2410C" />
+            </linearGradient>
+          </defs>
+          <path d="M32 60C25 52 17 45 17 34C17 24 24 18 30 22C33 25 35 30 35 35C35 40 29 44 22 49C15 54 9 57 9 60C9 60 20 52 32 60Z" fill="url(#jg-flame-grad)" />
+        </svg>
+      </div>
+      <h1 class="jg-login-title">Bienvenido a JorgeGas</h1>
+      <p class="jg-login-subtitle">Tu progreso comienza aquí</p>
+    </div>
+
+    <svg class="jg-wave" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+      <defs>
+        <linearGradient id="jg-wave-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#C2410C" />
+          <stop offset="1" stop-color="#FF6B00" />
+        </linearGradient>
+      </defs>
+      <path d="M0,80 C180,120 360,10 540,40 C720,70 900,110 1080,60 C1260,10 1360,50 1440,40 L1440,90 L0,90 Z" fill="url(#jg-wave-grad)" />
+    </svg>
+
+    <div class="jg-login-body">
+      <form action="{{ app_path }}" method="post" id="login-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+            <div class="jg-error" role="alert">{{ error }}</div>
+          {% endfor %}
+        {% endif %}
+
+        <div class="jg-field{% if form.username.errors %} jg-field--error{% endif %}">
+          {{ form.username.errors }}
+          <label class="jg-label" for="{{ form.username.id_for_label }}">Correo electrónico</label>
+          <div class="jg-input">
+            <svg class="jg-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m2 7 10 6 10-6"></path></svg>
+            {{ form.username }}
+          </div>
+        </div>
+
+        <div class="jg-field{% if form.password.errors %} jg-field--error{% endif %}">
+          {{ form.password.errors }}
+          <label class="jg-label" for="{{ form.password.id_for_label }}">Contraseña</label>
+          <div class="jg-input jg-input--password">
+            <svg class="jg-input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3"></path></svg>
+            {{ form.password }}
+            <button type="button" class="jg-toggle" id="jg-toggle-password" aria-label="Mostrar contraseña">
+              <svg class="jg-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+        </div>
+
+        <input type="hidden" name="next" value="{{ next }}">
+
+        <div class="jg-submit-row">
+          <button type="submit" class="jg-btn" id="jg-login-submit">Iniciar sesión</button>
+        </div>
+      </form>
+
+      <p class="jg-access-note">
+        <svg class="jg-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="m9 12 2 2 4-4"></path></svg>
+        Acceso restringido a usuarios autorizados
+      </p>
+    </div>
+
+    <footer class="jg-login-footer">
+      © {% now "Y" %} JORGEGAS · Sistema de Gestión Empresarial
+    </footer>
+  </div>
+</div>
+{% endblock %}

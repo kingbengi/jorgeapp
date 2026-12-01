@@ -1,0 +1,189 @@
+/* ==========================================================================
+   JORGEGAS · Mejoras de UX del Control de Bodega
+   Use tokens del design system (tokens.css). Clases con prefijo funcional.
+   ========================================================================== */
+
+/* Avisos temporales */
+.toast {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #bbf7d0;
+  border-radius: var(--radio-sm);
+  padding: 10px 14px;
+  margin-bottom: var(--sp-4);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Controles de fecha y estado */
+.control-fecha { display: flex; align-items: flex-end; gap: var(--sp-3); flex-wrap: wrap; }
+.fechas-rapidas {
+  display: inline-flex;
+  gap: 3px;
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  padding: 3px;
+}
+.fechas-rapidas button {
+  border: 0;
+  background: transparent;
+  color: var(--texto-suave);
+  padding: 7px 12px;
+  border-radius: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background var(--transicion), color var(--transicion);
+}
+.fechas-rapidas button.activo { background: var(--degradado-naranja); color: #fff; }
+
+.estado-chip {
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  border: 1px solid var(--borde);
+  white-space: nowrap;
+}
+.estado-chip.abierta { color: var(--exito); border-color: rgba(34, 197, 94, 0.45); background: rgba(34, 197, 94, 0.08); }
+.estado-chip.cerrada { color: #fca5a5; border-color: rgba(239, 68, 68, 0.45); background: rgba(239, 68, 68, 0.08); }
+
+.barra-operaciones { display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.btn-group { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+
+/* Indicadores */
+.indicadores { grid-template-columns: minmax(240px, 1.1fr) minmax(320px, 3fr); align-items: stretch; }
+.indicadores-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: var(--sp-2); }
+.tarjeta-principal { border-color: var(--borde-fuerte); }
+.tarjeta-principal.negativo { border-color: rgba(239, 68, 68, 0.6); }
+.tarjeta-compacta { padding: var(--sp-3); }
+.tarjeta-cabecera { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-2); }
+.tarjeta-icono { font-size: 1rem; }
+.tarjeta-valor.grande { font-size: 2.4rem; line-height: 1; }
+.tarjeta-pie { display: flex; align-items: center; gap: 5px; color: var(--texto-suave); font-size: 0.76rem; }
+
+.barra-estado, .mini-barra { display: flex; height: 8px; border-radius: 999px; overflow: hidden; background: var(--superficie); }
+.barra-llenos { display: block; height: 100%; background: var(--exito); }
+.barra-vacios { display: block; height: 100%; background: var(--info); }
+.punto { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.punto.verde { background: var(--exito); }
+.punto.azul { background: var(--info); }
+
+.alerta-stock {
+  display: flex;
+  gap: var(--sp-3);
+  align-items: flex-start;
+  background: rgba(249, 115, 22, 0.11);
+  border: 1px solid rgba(249, 115, 22, 0.38);
+  border-radius: var(--radio);
+  padding: 12px 16px;
+  margin-bottom: var(--sp-5);
+}
+.alerta-stock p { margin-top: 4px; color: var(--texto-suave); font-size: 0.86rem; }
+.alerta-icono { font-size: 1.2rem; }
+
+/* Tabla de existencias */
+.cabecera-tabla { display: flex; justify-content: space-between; align-items: flex-start; gap: var(--sp-3); flex-wrap: wrap; }
+.cabecera-tabla h2 { margin-bottom: 4px; }
+.leyenda { display: flex; align-items: center; gap: 6px; color: var(--texto-suave); font-size: 0.78rem; }
+.nota-formula { margin-top: var(--sp-4); padding-top: var(--sp-3); border-top: 1px dashed var(--borde); }
+
+.tabla-existencias thead th { position: sticky; top: 0; background: var(--tarjeta); z-index: 1; }
+.tabla-existencias .cabecera-grupo th { text-align: center; }
+.categoria-nombre { display: block; font-weight: 800; }
+.categoria-slug { display: block; color: var(--texto-suave); font-size: 0.7rem; }
+.celda-numero { text-align: right !important; font-variant-numeric: tabular-nums; }
+.fuerte { font-weight: 900; }
+.texto-verde { color: var(--exito); }
+.texto-rojo { color: #fca5a5; }
+.texto-azul { color: var(--info); }
+.texto-naranja { color: var(--naranja-brillo); }
+.celda-saldo { display: flex; flex-direction: column; gap: 5px; min-width: 76px; }
+.mini-barra { height: 5px; }
+
+/* Skeleton de carga */
+.cargando-bodega { display: grid; gap: var(--sp-4); }
+.skeleton {
+  background: linear-gradient(90deg, var(--superficie), color-mix(in srgb, var(--superficie) 60%, var(--texto)) , var(--superficie));
+  background-size: 200% 100%;
+  animation: jg-brillo 1.4s infinite linear;
+  border-radius: var(--radio);
+}
+.skeleton-tarjeta { height: 92px; }
+.skeleton-tabla { height: 240px; }
+@keyframes jg-brillo { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+
+/* Historial */
+.historial-busqueda { display: flex; gap: var(--sp-3); align-items: center; margin-bottom: var(--sp-3); }
+.historial-busqueda input { flex: 1; min-width: 0; }
+.contador { color: var(--texto-suave); font-size: 0.76rem; white-space: nowrap; }
+.historial-vacio { text-align: center; padding: var(--sp-8) var(--sp-3); color: var(--texto-suave); }
+.historial-vacio span { font-size: 2rem; display: block; margin-bottom: var(--sp-2); }
+.recuperacion { color: var(--info); font-weight: 800; white-space: nowrap; }
+.historial-tarjetas { display: none; }
+.historial-tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  padding: var(--sp-3);
+  display: grid;
+  gap: 6px;
+  font-size: 0.86rem;
+}
+.historial-tarjeta small { color: var(--texto-suave); }
+.ht-cabecera { display: flex; justify-content: space-between; gap: var(--sp-2); }
+
+/* Modales operativos */
+.modal-operacion { max-width: 520px; }
+.modal-cabecera { display: flex; gap: var(--sp-3); align-items: flex-start; margin-bottom: var(--sp-4); }
+.modal-icono { font-size: 1.5rem; }
+.modal-cabecera h3 { margin-bottom: 2px; }
+.modal-ayuda { margin: 0; color: var(--texto-suave); font-size: 0.84rem; }
+.campo-doble { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+.campo-ayuda { color: var(--texto-suave); font-size: 0.72rem; font-weight: 500; }
+.modal-preview {
+  background: var(--superficie);
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--radio-sm);
+  padding: var(--sp-3);
+  margin-top: 4px;
+}
+.modal-preview.preview-error { border-color: rgba(239, 68, 68, 0.6); background: rgba(239, 68, 68, 0.08); }
+.preview-titulo { color: var(--texto-suave); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; }
+.preview-cifras { display: flex; justify-content: space-between; gap: var(--sp-2); margin-top: 6px; font-weight: 800; }
+.modal-preview small { display: block; color: #fca5a5; margin-top: 6px; }
+.modal-error { background: rgba(239, 68, 68, 0.1); border-radius: var(--radio-sm); padding: 8px 10px; }
+.modal-acciones { justify-content: flex-end; margin-top: var(--sp-4) !important; }
+
+/* Cierre de jornada */
+.estado-cuadre { display: flex; flex-direction: column; gap: 2px; border-radius: var(--radio-sm); padding: 10px 14px; margin-bottom: var(--sp-4); }
+.estado-cuadre span { font-size: 0.8rem; color: var(--texto-suave); }
+.estado-cuadre.cuadra { background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); color: #bbf7d0; }
+.estado-cuadre.con-diferencias { background: rgba(249, 115, 22, 0.12); border: 1px solid rgba(249, 115, 22, 0.4); color: #fed7aa; }
+.fila-diferencia { background: rgba(249, 115, 22, 0.06); }
+.diferencia-chip {
+  background: rgba(249, 115, 22, 0.2);
+  color: #fed7aa;
+  border-radius: 999px;
+  padding: 3px 8px;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+@media (max-width: 900px) {
+  .indicadores { grid-template-columns: 1fr; }
+  .barra-operaciones { justify-content: flex-start; }
+}
+
+@media (max-width: 640px) {
+  .control-fecha { flex-direction: column; align-items: stretch; }
+  .campo-doble { grid-template-columns: 1fr; }
+  .btn-group { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .btn-group .btn, .barra-operaciones > .btn { width: 100%; }
+  .tabla-scroll .historial-tabla { display: none; }
+  .historial-tarjetas { display: grid; gap: var(--sp-3); }
+  .modal-ancho { max-height: 90vh; overflow-y: auto; }
+}

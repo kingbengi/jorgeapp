@@ -1,0 +1,259 @@
+/* ==========================================================================
+   JORGEGAS · Acabado tipo Apple
+   Capa final: superficies translúcidas, tipografía del sistema, radios
+   generosos y sombras suaves. Conserva los colores corporativos y los datos.
+   ========================================================================== */
+
+:root {
+  --apple-font: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --apple-blur: saturate(180%) blur(22px);
+  --apple-radius: 24px;
+}
+
+/* Paleta base: oscuro profundo y claro arterial, como iOS/macOS. */
+:root:not([data-theme="light"]) {
+  --fondo: #000000;
+  --fondo-2: #0a0a0b;
+  --tarjeta: rgba(28, 28, 30, 0.78);
+  --superficie: rgba(44, 44, 46, 0.62);
+  --borde: rgba(255, 255, 255, 0.1);
+  --borde-fuerte: rgba(255, 149, 0, 0.4);
+  --texto: #f5f5f7;
+  --texto-suave: #98989f;
+  --sombra: 0 24px 70px rgba(0, 0, 0, 0.55);
+  --sombra-suave: 0 10px 34px rgba(0, 0, 0, 0.35);
+  --brillo: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+[data-theme="light"] {
+  --fondo: #f5f5f7;
+  --fondo-2: #ffffff;
+  --tarjeta: rgba(255, 255, 255, 0.82);
+  --superficie: rgba(255, 255, 255, 0.66);
+  --borde: rgba(0, 0, 0, 0.08);
+  --borde-fuerte: rgba(255, 107, 0, 0.35);
+  --texto: #1d1d1f;
+  --texto-suave: #6e6e73;
+  --sombra: 0 18px 50px rgba(0, 0, 0, 0.1);
+  --sombra-suave: 0 8px 26px rgba(0, 0, 0, 0.06);
+  --brillo: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body {
+  font-family: var(--apple-font);
+  letter-spacing: -0.01em;
+  background-image: none;
+  background-color: var(--fondo);
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.028em;
+  font-weight: 700;
+}
+
+/* Superficies de cristal */
+.jg-card,
+.jg-card--glow,
+.jg-panel,
+.panel,
+.jg-simple-hero,
+.jg-simple-barra,
+.jg-simple-tile,
+.jg-simple-item,
+.jg-simple-medalla,
+.jg-mision,
+.jg-cilindro,
+.jg-logro,
+.jg-wallet,
+.jg-vacio {
+  background: var(--tarjeta) !important;
+  border: 1px solid var(--borde) !important;
+  border-radius: var(--apple-radius) !important;
+  box-shadow: var(--brillo), var(--sombra-suave) !important;
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+}
+
+.jg-simple-hero::after,
+.jg-bienvenida::after,
+.jg-cilindro::before,
+.jg-simple-tile::after {
+  display: none;
+}
+
+/* Navegación y cabecera con desenfoque nativo */
+aside[aria-label="Navegación principal"],
+header.sticky,
+nav[aria-label="Navegación móvil"] {
+  background: var(--tarjeta) !important;
+  border-color: var(--borde) !important;
+  backdrop-filter: var(--apple-blur);
+  -webkit-backdrop-filter: var(--apple-blur);
+}
+
+aside[aria-label="Navegación principal"] button[aria-current="page"],
+nav[aria-label="Navegación móvil"] button[aria-current="page"] {
+  background: rgba(255, 107, 0, 0.14) !important;
+  color: var(--naranja-brillo) !important;
+  border-radius: 16px !important;
+}
+
+/* Botones pill y controles suaves */
+.jg-btn,
+.btn,
+button.jg-chip {
+  border-radius: 999px !important;
+  background: linear-gradient(180deg, #ff8a1f, #ff6b00) !important;
+  box-shadow: 0 8px 20px rgba(255, 107, 0, 0.22) !important;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.jg-btn--ghost,
+.btn.secundario,
+button.jg-chip:not(.jg-chip--oro):not(.jg-chip--xp):not(.jg-chip--exito) {
+  background: var(--superficie) !important;
+  border: 1px solid var(--borde) !important;
+  box-shadow: none !important;
+  color: var(--texto) !important;
+}
+
+.jg-btn--danger,
+.btn.peligro {
+  background: linear-gradient(180deg, #ff5f5f, #ef4444) !important;
+}
+
+input,
+select,
+textarea {
+  background: var(--superficie) !important;
+  border: 1px solid var(--borde) !important;
+  border-radius: 14px !important;
+  color: var(--texto) !important;
+}
+
+.jg-chip {
+  border-radius: 999px;
+  backdrop-filter: var(--apple-blur);
+}
+
+/* Barras de progreso finas y limpias */
+.jg-barra,
+.barra-progreso {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--superficie);
+  box-shadow: none;
+}
+
+.jg-barra > span,
+.barra-progreso span {
+  border-radius: 999px;
+  box-shadow: 0 0 12px rgba(139, 92, 246, 0.35);
+}
+
+/* Inicio: tarjeta hero sobria */
+.jg-simple-avatar {
+  border-radius: 26px;
+  box-shadow: 0 12px 30px rgba(255, 107, 0, 0.25);
+}
+
+.jg-simple-tile__icono,
+.jg-simple-item__icono,
+.jg-stat__icono,
+.jg-logro__icono,
+.jg-mision__icono {
+  border-radius: 18px;
+}
+
+.jg-simple-titulo {
+  margin-top: 32px;
+}
+
+/* Login: fondo suave con halos, sin llamas literales */
+.jg-login {
+  background:
+    radial-gradient(circle at 12% 8%, rgba(255, 149, 0, 0.2), transparent 38%),
+    radial-gradient(circle at 88% 92%, rgba(139, 92, 246, 0.16), transparent 42%),
+    var(--fondo) !important;
+}
+
+.jg-login__llama {
+  display: none;
+}
+
+.jg-login__card {
+  background: var(--tarjeta) !important;
+  border: 1px solid var(--borde) !important;
+  border-radius: 34px !important;
+  box-shadow: var(--brillo), var(--sombra) !important;
+  backdrop-filter: var(--apple-blur);
+  padding: 40px 36px 32px;
+}
+
+.jg-login__logo--marca {
+  width: 128px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 20px;
+}
+
+.jg-login__titulo {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  background: none;
+  color: var(--texto);
+  -webkit-text-fill-color: var(--texto);
+}
+
+.jg-login__subtitulo {
+  font-size: 0.95rem;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.jg-login__campo input,
+.jg-login__submit {
+  background: var(--superficie) !important;
+  border: 1px solid var(--borde) !important;
+  color: var(--texto) !important;
+}
+
+.jg-login__submit {
+  background: linear-gradient(180deg, #ff8a1f, #ff6b00) !important;
+  color: #fff !important;
+  border: 0 !important;
+}
+
+[data-theme="light"] .jg-login__campo input {
+  background: #fff !important;
+  color: #1d1d1f !important;
+}
+
+/* Tablas: líneas tenues y cabecera limpia */
+.tabla th,
+.tabla td {
+  border-bottom: 1px solid var(--borde);
+}
+
+.tabla tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+[data-theme="light"] .tabla tbody tr:hover {
+  background: rgba(0, 0, 0, 0.03);
+}
+
+/* Animaciones más contenidas */
+.jg-anim-flotar {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jg-simple-hero,
+  .jg-login__card {
+    animation: none !important;
+  }
+}

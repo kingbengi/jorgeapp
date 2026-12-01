@@ -1,0 +1,65 @@
+/* ==========================================================================
+   JORGEGAS · Ajustes específicos de la pantalla de ingreso.
+   Complementa los bloques .jg-login del design system.
+   ========================================================================== */
+
+.jg-login__logo--marca {
+  width: 182px;
+  height: auto;
+  aspect-ratio: 848 / 460;
+  padding: 10px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 149, 0, 0.35);
+}
+
+.jg-login__logo--marca img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.jg-login__error { margin-bottom: var(--sp-4); }
+
+.jg-login__campo { color: var(--texto); }
+
+.jg-login__campo input {
+  height: 46px;
+  background: rgba(148, 163, 184, 0.08);
+  border-color: rgba(148, 163, 184, 0.24);
+}
+
+[data-theme="light"] .jg-login__campo input {
+  background: #fff;
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+.jg-login__campo input::placeholder { color: var(--texto-suave); opacity: 0.75; }
+
+.jg-login__ver {
+  min-width: 86px;
+  height: 46px;
+  padding: 0 var(--sp-3);
+}
+
+.jg-login__ver svg { width: 16px; height: 16px; }
+
+.jg-login__submit { height: 48px; letter-spacing: 0.01em; }
+
+.jg-login__seguridad svg { width: 15px; height: 15px; flex: 0 0 auto; }
+
+/* El acceso mantiene su identidad oscura incluso si el usuario eligió tema claro. */
+[data-theme="light"] .jg-login__card {
+  background: rgba(25, 27, 35, 0.98);
+  color: var(--texto);
+}
+[data-theme="light"] .jg-login__campo { color: #f8fafc; }
+[data-theme="light"] .jg-login__campo input {
+  background: rgba(148, 163, 184, 0.08);
+  border-color: rgba(148, 163, 184, 0.24);
+  color: #f8fafc;
+}
+[data-theme="light"] .jg-login__pie,
+[data-theme="light"] .jg-login__seguridad { color: #94a3b8; }
+[data-theme="light"] .jg-login__logo--marca { background: #fff; }
