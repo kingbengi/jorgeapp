@@ -19,5 +19,15 @@ urlpatterns = [
     path("token/refresh/", TokenRefreshLimitado.as_view(), name="token_refresh"),
     path("logout/", views.LogoutView.as_view(), name="logout"),
     path("password/", views.CambiarPasswordView.as_view(), name="cambiar_password"),
+    path(
+        "password-reset/",
+        views.SolicitarResetPasswordView.as_view(),
+        name="solicitar_reset_password",
+    ),
+    path(
+        "password-reset/confirm/",
+        views.ConfirmarResetPasswordView.as_view(),
+        name="confirmar_reset_password",
+    ),
     path("me/", views.MeView.as_view(), name="me"),
 ]

@@ -1,8 +1,13 @@
+import logging
 from datetime import date
 
+from django.conf import settings
+from django.contrib.auth.tokens import default_token_generator
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
 from rest_framework import generics, status, throttling
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -13,6 +18,7 @@ from rest_framework_simplejwt.views import TokenObtainPairView
 
 from config.params import id_o_none
 from users import services_asistencia, services_cargos
+from users.emailing import ErrorEnvioCorreo, enviar_correo
 from users.models import AsistenciaDiaria, HistorialCargo, PersonalAsistencia, User, WorkerProfile
 from users.permissions import EsGustavo, IsAdministrador, PuedeAcceder
 from users.serializers import (
@@ -21,18 +27,22 @@ from users.serializers import (
     AsistenciaPersonalCrearSerializer,
     AsistenciaPersonalSerializer,
     CambiarPasswordSerializer,
+    ConfirmarResetPasswordSerializer,
     CustomTokenObtainPairSerializer,
     HistorialCargoSerializer,
     MeUpdateSerializer,
     PersonalAsistenciaAltaSerializer,
     PersonalAsistenciaSerializer,
     PromocionSerializer,
+    SolicitarResetPasswordSerializer,
     UserAdminCreateSerializer,
     UserAdminUpdateSerializer,
     UserSerializer,
     UsuarioAsistenciaSerializer,
     WorkerProfileSerializer,
 )
+
+logger = logging.getLogger(__name__)
 
 
 class LoginView(TokenObtainPairView):
@@ -80,6 +90,80 @@ class CambiarPasswordView(generics.GenericAPIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response({"detail": "Contraseña actualizada. Inicia sesión nuevamente."})
+
+
+class SolicitarResetPasswordView(generics.GenericAPIView):
+    """Envía por correo un enlace para restablecer la contraseña."""
+
+    serializer_class = SolicitarResetPasswordSerializer
+    permission_classes = [AllowAny]
+    throttle_classes = [throttling.ScopedRateThrottle]
+    throttle_scope = "password_reset"
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        email = serializer.validated_data["email"].strip()
+        user = User.objects.filter(email__iexact=email, is_active=True).first()
+
+        # La respuesta es siempre la misma para no revelar qué correos existen.
+        if user:
+            uid = urlsafe_base64_encode(force_bytes(user.pk))
+            token = default_token_generator.make_token(user)
+            base = (
+                settings.APP_BASE_URL or request.build_absolute_uri("/")
+            ).rstrip("/")
+            enlace = f"{base}/?reset_uid={uid}&reset_token={token}"
+            minutos = max(1, settings.PASSWORD_RESET_TIMEOUT // 60)
+            saludo = user.nombre or user.email
+            texto = (
+                f"Hola {saludo}:\n\n"
+                "Recibimos una solicitud para restablecer la contraseña de tu "
+                "cuenta en JorgeGas.\n\n"
+                "Abre este enlace para crear una nueva contraseña "
+                f"(válido por {minutos} minutos):\n"
+                f"{enlace}\n\n"
+                "Si no solicitaste este cambio, ignora este mensaje: tu "
+                "contraseña actual seguirá funcionando.\n\n"
+                "JorgeGas · Sistema de Gestión"
+            )
+            try:
+                enviar_correo(
+                    user.email,
+                    "Restablece tu contraseña · JorgeGas",
+                    texto,
+                )
+            except ErrorEnvioCorreo:
+                logger.exception(
+                    "No se pudo enviar el correo de restablecimiento a %s",
+                    user.email,
+                )
+
+        return Response(
+            {
+                "detail": (
+                    "Si el correo está registrado, recibirás un enlace para "
+                    "restablecer tu contraseña."
+                )
+            }
+        )
+
+
+class ConfirmarResetPasswordView(generics.GenericAPIView):
+    """Cambia la contraseña usando el uid y token del enlace enviado."""
+
+    serializer_class = ConfirmarResetPasswordSerializer
+    permission_classes = [AllowAny]
+    throttle_classes = [throttling.ScopedRateThrottle]
+    throttle_scope = "password_reset_confirm"
+
+    def post(self, request):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            {"detail": "Contraseña actualizada. Ya puedes iniciar sesión."}
+        )
 
 
 class MeView(generics.RetrieveUpdateAPIView):

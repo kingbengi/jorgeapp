@@ -1,6 +1,8 @@
 from django.contrib.auth import password_validation
+from django.contrib.auth.tokens import default_token_generator
 from django.db import transaction
 from django.utils import timezone
+from django.utils.http import urlsafe_base64_decode
 from rest_framework import serializers
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
@@ -64,6 +66,46 @@ class CambiarPasswordSerializer(serializers.Serializer):
 
     def save(self, **kwargs):
         user = self.context["request"].user
+        user.set_password(self.validated_data["password_nueva"])
+        user.debe_cambiar_password = False
+        user.save(update_fields=["password", "debe_cambiar_password"])
+        revocar_tokens_usuario(user)
+        return user
+
+
+class SolicitarResetPasswordSerializer(serializers.Serializer):
+    """Correo del usuario que olvidó su contraseña."""
+
+    email = serializers.EmailField()
+
+
+class ConfirmarResetPasswordSerializer(serializers.Serializer):
+    """Valida el enlace enviado por correo y define la nueva contraseña."""
+
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    password_nueva = serializers.CharField(write_only=True)
+
+    default_error_messages = {
+        "enlace_invalido": "El enlace no es válido o ya expiró. Solicita uno nuevo.",
+    }
+
+    def validate(self, attrs):
+        try:
+            user_id = urlsafe_base64_decode(attrs["uid"]).decode()
+            user = User.objects.filter(pk=int(user_id), is_active=True).first()
+        except (TypeError, ValueError, UnicodeDecodeError, OverflowError):
+            user = None
+
+        if user is None or not default_token_generator.check_token(user, attrs["token"]):
+            self.fail("enlace_invalido")
+
+        password_validation.validate_password(attrs["password_nueva"], user)
+        attrs["user"] = user
+        return attrs
+
+    def save(self, **kwargs):
+        user = self.validated_data["user"]
         user.set_password(self.validated_data["password_nueva"])
         user.debe_cambiar_password = False
         user.save(update_fields=["password", "debe_cambiar_password"])

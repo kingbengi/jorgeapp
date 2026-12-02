@@ -1,23 +1,8 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import GameIcon from "./game/Lucide";
-
-function Flama({ id }) {
-  return (
-    <svg className={`jg-login__llama jg-login__llama--${id}`} viewBox="0 0 200 260" aria-hidden="true">
-      <defs>
-        <linearGradient id={`jg-flama-${id}`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#FF9500" />
-          <stop offset="1" stopColor="#C2410C" />
-        </linearGradient>
-      </defs>
-      <path
-        d="M100 255c-38-33-66-65-66-115 0-46 32-74 62-58 16 9 24 30 18 52-4 15-18 25-34 22 22 18 46 4 52-18 12 40-4 74-32 117z"
-        fill={`url(#jg-flama-${id})`}
-      />
-    </svg>
-  );
-}
+import Flama from "./Flama";
+import RecuperarPassword from "./RecuperarPassword";
 
 function describirError(error) {
   const texto = (error?.message || "").toLowerCase();
@@ -39,7 +24,7 @@ export default function Login({ onLogin, mensaje }) {
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
-  const [ayudaRecuperacion, setAyudaRecuperacion] = useState(false);
+  const [vista, setVista] = useState("login");
   const reduce = useReducedMotion();
 
   const handleSubmit = async (evento) => {
@@ -54,6 +39,10 @@ export default function Login({ onLogin, mensaje }) {
       setCargando(false);
     }
   };
+
+  if (vista === "recuperar") {
+    return <RecuperarPassword modo="solicitar" onVolver={() => setVista("login")} />;
+  }
 
   return (
     <main className="jg-login" data-theme="dark">
@@ -121,18 +110,10 @@ export default function Login({ onLogin, mensaje }) {
           <button
             type="button"
             className="jg-login__olvide"
-            onClick={() => setAyudaRecuperacion((v) => !v)}
-            aria-expanded={ayudaRecuperacion}
-            aria-controls="jg-ayuda-recuperacion"
+            onClick={() => setVista("recuperar")}
           >
             ¿Olvidaste tu contraseña?
           </button>
-          {ayudaRecuperacion && (
-            <p id="jg-ayuda-recuperacion" className="jg-login__ayuda" role="status">
-              Contacta al administrador del sistema e indícale el correo con el que ingresas
-              para solicitar el restablecimiento de tu contraseña.
-            </p>
-          )}
         </div>
 
         <button className="jg-btn jg-login__submit" type="submit" disabled={cargando}>

@@ -60,6 +60,8 @@ conserva sus cantidades originales.
 | POST | `/api/auth/token/refresh/` | Renueva el access token. Rota el refresh token e invalida el anterior. |
 | POST | `/api/auth/logout/` | Invalida el refresh token enviado en `{ "refresh" }`. |
 | POST | `/api/auth/password/` | Cambia la contraseña con `{ "password_actual", "password_nueva" }` e invalida las sesiones vigentes. |
+| POST | `/api/auth/password-reset/` | Solicita un enlace de recuperación con `{ "email" }`. Responde siempre lo mismo para no revelar qué correos existen. |
+| POST | `/api/auth/password-reset/confirm/` | Cambia la contraseña con `{ "uid", "token", "password_nueva" }` usando el enlace recibido. |
 | GET | `/api/auth/me/` | Datos del usuario autenticado, incluyendo sus roles. |
 
 El acceso se intenta hasta 20 veces por minuto y dirección IP. El email es
@@ -67,6 +69,26 @@ insensible a mayúsculas y el access token dura 15 minutos.
 
 El frontend solicita login cuando no hay sesión vigente, renueva el token
 automáticamente ante un `401` y permite cerrar sesión desde la cabecera.
+
+### Recuperación de contraseña
+
+El enlace **“¿Olvidaste tu contraseña?”** solicita un correo con un enlace de un
+solo uso, válido por 1 hora, para crear una nueva contraseña. En Render Free los
+puertos SMTP (25, 465 y 587) están bloqueados, así que el envío usa una **API
+HTTP**. Configura una de estas variables en el panel de Render:
+
+| Variable | Proveedor |
+| --- | --- |
+| `BREVO_API_KEY` | [Brevo](https://www.brevo.com) (300 correos/día gratis) |
+| `RESEND_API_KEY` | [Resend](https://resend.com) |
+| `SENDGRID_API_KEY` | [SendGrid](https://sendgrid.com) |
+
+Además define `JORGEGAS_EMAIL_FROM` con un remitente **verificado** en el
+proveedor, por ejemplo `JorgeGas <no-reply@jorgegas.cl>`. Sin proveedor
+configurado, el correo se imprime en los logs del servidor (útil en desarrollo).
+En un plan pagado también puedes usar SMTP con `JORGEGAS_EMAIL_PROVIDER=smtp` y
+las variables `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`
+y `DJANGO_EMAIL_HOST_PASSWORD`.
 
 > Al actualizar desde una versión anterior, ejecutar `python manage.py migrate`
 > para crear las tablas de tokens invalidados (`token_blacklist`).

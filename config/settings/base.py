@@ -68,6 +68,74 @@ CORS_ALLOWED_ORIGINS = [
 
 ROOT_URLCONF = "config.urls"
 
+# --------------------------------------------------------------------------
+# Recuperación de contraseña
+# --------------------------------------------------------------------------
+# URL pública del frontend que se incluye en el enlace del correo. En Render
+# se deduce del host público; en desarrollo apunta al servidor de Vite.
+APP_BASE_URL = os.environ.get("JORGEGAS_APP_BASE_URL", "").rstrip("/")
+if not APP_BASE_URL:
+    _host_publico = os.environ.get("RENDER_EXTERNAL_HOSTNAME") or os.environ.get(
+        "RAILWAY_PUBLIC_DOMAIN"
+    )
+    if _host_publico:
+        APP_BASE_URL = f"https://{_host_publico}"
+    elif DEBUG:
+        APP_BASE_URL = "http://localhost:5173"
+
+# Validez del enlace de restablecimiento (en segundos). Por defecto, 1 hora.
+PASSWORD_RESET_TIMEOUT = int(
+    os.environ.get("JORGEGAS_PASSWORD_RESET_TIMEOUT", "3600")
+)
+
+# En Render Free los puertos SMTP están bloqueados. Se admiten proveedores
+# con API HTTP (Brevo, Resend o SendGrid). Si no hay ninguno configurado, el
+# proveedor "console" imprime el correo en los logs (útil en desarrollo).
+EMAIL_PROVIDER = os.environ.get("JORGEGAS_EMAIL_PROVIDER", "").strip().lower()
+if not EMAIL_PROVIDER:
+    for _variable, _proveedor in (
+        ("BREVO_API_KEY", "brevo"),
+        ("RESEND_API_KEY", "resend"),
+        ("SENDGRID_API_KEY", "sendgrid"),
+    ):
+        if os.environ.get(_variable):
+            EMAIL_PROVIDER = _proveedor
+            break
+    else:
+        EMAIL_PROVIDER = "smtp" if os.environ.get("DJANGO_EMAIL_HOST") else "console"
+
+DEFAULT_FROM_EMAIL = os.environ.get(
+    "JORGEGAS_EMAIL_FROM", "JorgeGas <no-reply@jorgegas.cl>"
+)
+BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
+RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
+SENDGRID_API_KEY = os.environ.get("SENDGRID_API_KEY", "")
+
+# SMTP de respaldo (servicios pagados o desarrollo local).
+EMAIL_BACKEND = os.environ.get(
+    "DJANGO_EMAIL_BACKEND",
+    (
+        "django.core.mail.backends.console.EmailBackend"
+        if EMAIL_PROVIDER == "console"
+        else "django.core.mail.backends.smtp.EmailBackend"
+    ),
+)
+EMAIL_HOST = os.environ.get("DJANGO_EMAIL_HOST", "")
+EMAIL_PORT = int(os.environ.get("DJANGO_EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.environ.get("DJANGO_EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.environ.get("DJANGO_EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.environ.get("DJANGO_EMAIL_USE_TLS", "true").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+EMAIL_USE_SSL = os.environ.get("DJANGO_EMAIL_USE_SSL", "false").lower() in (
+    "true",
+    "1",
+    "yes",
+)
+EMAIL_TIMEOUT = 15
+
 TEMPLATES = [
     {
         "BACKEND": "django.template.backends.django.DjangoTemplates",
@@ -104,6 +172,8 @@ REST_FRAMEWORK = {
         "refresh": "60/minute",
         "logout": "60/minute",
         "password": "20/minute",
+        "password_reset": "20/hour",
+        "password_reset_confirm": "60/hour",
     },
 }
 

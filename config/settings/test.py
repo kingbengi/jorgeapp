@@ -17,5 +17,7 @@ REST_FRAMEWORK = {
         "refresh": "1000/minute",
         "logout": "1000/minute",
         "password": "1000/minute",
+        "password_reset": "1000/minute",
+        "password_reset_confirm": "1000/minute",
     },
 }

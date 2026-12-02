@@ -155,6 +155,16 @@ export async function login(email, password) {
 export const cambiarPassword = (password_actual, password_nueva) =>
   api("/auth/password/", { method: "POST", body: { password_actual, password_nueva } });
 
+export const solicitarResetPassword = (email) =>
+  api("/auth/password-reset/", { method: "POST", body: { email }, auth: false });
+
+export const confirmarResetPassword = (uid, token, password_nueva) =>
+  api("/auth/password-reset/confirm/", {
+    method: "POST",
+    body: { uid, token, password_nueva },
+    auth: false,
+  });
+
 export async function logout() {
   try {
     await api("/auth/logout/", {
