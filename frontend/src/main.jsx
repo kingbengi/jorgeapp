@@ -13,12 +13,18 @@ function obtenerResetParams() {
   return uid && token ? { uid, token } : null;
 }
 
+function quiereRecuperarPassword() {
+  if (typeof window === "undefined") return false;
+  return new URLSearchParams(window.location.search).get("recuperar") === "1";
+}
+
 function volverAlLogin() {
   window.history.replaceState({}, "", window.location.pathname);
   window.location.reload();
 }
 
 const reset = obtenerResetParams();
+const solicitarReset = !reset && quiereRecuperarPassword();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
@@ -29,6 +35,8 @@ ReactDOM.createRoot(document.getElementById("root")).render(
         token={reset.token}
         onVolver={volverAlLogin}
       />
+    ) : solicitarReset ? (
+      <RecuperarPassword modo="solicitar" onVolver={volverAlLogin} />
     ) : (
       <App />
     )}

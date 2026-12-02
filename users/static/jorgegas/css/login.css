@@ -192,6 +192,7 @@ body.login { background: var(--jg-fondo) !important; }
 
 /* Recuperación de contraseña */
 .jg-forgot { margin: -4px 0 18px; text-align: right; }
+.jg-forgot a,
 .jg-forgot summary {
   display: inline-block;
   cursor: pointer;
@@ -203,22 +204,13 @@ body.login { background: var(--jg-fondo) !important; }
   list-style: none;
 }
 .jg-forgot summary::-webkit-details-marker { display: none; }
+.jg-forgot a:hover,
 .jg-forgot summary:hover { color: #ffb774; }
+.jg-forgot a:focus-visible,
 .jg-forgot summary:focus-visible {
   outline: 2px solid var(--jg-brillo);
   outline-offset: 3px;
   border-radius: 6px;
-}
-.jg-forgot p {
-  margin-top: 8px;
-  padding: 12px;
-  border: 1px solid rgba(255, 149, 0, 0.28);
-  border-radius: 8px;
-  background: rgba(255, 149, 0, 0.08);
-  color: var(--jg-suave);
-  font-size: 0.78rem;
-  line-height: 1.5;
-  text-align: left;
 }
 
 .jg-submit-row { margin-top: 22px; }
