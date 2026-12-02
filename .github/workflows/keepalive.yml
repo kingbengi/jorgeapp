@@ -1,0 +1,16 @@
+name: Mantener despierto JorgeGas
+
+on:
+  schedule:
+    # Cada 10 minutos; Render duerme el servicio tras 15 min sin tráfico.
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        run: |
+          curl -fsS --retry 2 --retry-delay 15 --max-time 90 \
+            https://jorgegas.onrender.com/health || true
