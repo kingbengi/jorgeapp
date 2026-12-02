@@ -2,8 +2,9 @@ name: Mantener despierto JorgeGas
 
 on:
   schedule:
-    # Cada 10 minutos; Render duerme el servicio tras 15 min sin tráfico.
-    - cron: "*/10 * * * *"
+    # Cada 5 minutos (GitHub puede retrasar el cron): evita que Render lo
+    # duerma, ya que apaga el servicio tras 15 min sin tráfico.
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 jobs:
