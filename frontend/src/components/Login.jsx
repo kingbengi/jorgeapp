@@ -39,6 +39,7 @@ export default function Login({ onLogin, mensaje }) {
   const [mostrarPassword, setMostrarPassword] = useState(false);
   const [cargando, setCargando] = useState(false);
   const [error, setError] = useState("");
+  const [ayudaRecuperacion, setAyudaRecuperacion] = useState(false);
   const reduce = useReducedMotion();
 
   const handleSubmit = async (evento) => {
@@ -115,6 +116,24 @@ export default function Login({ onLogin, mensaje }) {
             </button>
           </span>
         </label>
+
+        <div className="jg-login__recuperar">
+          <button
+            type="button"
+            className="jg-login__olvide"
+            onClick={() => setAyudaRecuperacion((v) => !v)}
+            aria-expanded={ayudaRecuperacion}
+            aria-controls="jg-ayuda-recuperacion"
+          >
+            ¿Olvidaste tu contraseña?
+          </button>
+          {ayudaRecuperacion && (
+            <p id="jg-ayuda-recuperacion" className="jg-login__ayuda" role="status">
+              Contacta al administrador del sistema e indícale el correo con el que ingresas
+              para solicitar el restablecimiento de tu contraseña.
+            </p>
+          )}
+        </div>
 
         <button className="jg-btn jg-login__submit" type="submit" disabled={cargando}>
           {cargando ? "Ingresando..." : "Entrar al sistema"}

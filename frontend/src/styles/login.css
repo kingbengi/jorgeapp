@@ -45,6 +45,45 @@
 
 .jg-login__ver svg { width: 16px; height: 16px; }
 
+/* Recuperación de contraseña */
+.jg-login__recuperar {
+  margin: calc(var(--sp-3) * -1) 0 var(--sp-4);
+  text-align: right;
+}
+
+.jg-login__olvide {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--naranja-brillo);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.jg-login__olvide:hover { color: #ffb774; }
+
+.jg-login__olvide:focus-visible {
+  outline: 2px solid var(--naranja-brillo);
+  outline-offset: 3px;
+  border-radius: var(--radio-sm);
+}
+
+.jg-login__ayuda {
+  margin-top: var(--sp-2);
+  padding: var(--sp-3);
+  border: 1px solid rgba(255, 149, 0, 0.28);
+  border-radius: var(--radio-sm);
+  background: rgba(255, 149, 0, 0.08);
+  color: var(--texto-suave);
+  font-size: 0.78rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+}
+
 .jg-login__submit { height: 48px; letter-spacing: 0.01em; }
 
 .jg-login__seguridad svg { width: 15px; height: 15px; flex: 0 0 auto; }
