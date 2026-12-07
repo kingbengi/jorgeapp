@@ -23,7 +23,12 @@ vi.mock("../api", () => ({
   registrarConteo: vi.fn().mockResolvedValue({ id: 1, total: 20 }),
   actualizarConteo: vi.fn().mockResolvedValue({ id: 1, total: 20 }),
   obtenerInventarioDelDia: vi.fn().mockResolvedValue({
-    inventario: { final: 3, final_lleno: 2, final_vacio: 1 },
+    inventario: { final: 3, final_lleno: 2, final_vacio: 1, salidas: 2 },
+  }),
+  listarMovimientos: vi.fn().mockResolvedValue({
+    results: [
+      { id: 1, tipo: "VENTA", categoria_nombre: "5 KG", cantidad: 2, usuario_email: "gustavo.bodega@jorgegas.cl", validado: false },
+    ],
   }),
   API_ORIGIN: "http://localhost:8000",
   actualizarMiPerfil: vi.fn().mockResolvedValue({}),
@@ -46,6 +51,7 @@ import CerrarJornadaModal from "../components/CerrarJornadaModal";
 import PanelBodega from "../panels/Bodega";
 import PanelConteoBodega from "../panels/ConteoBodega";
 import PanelPerfil from "../panels/Perfil";
+import PanelInicioSimple from "../panels/InicioSimple";
 import {
   actualizarMiPerfil,
   listarCamiones,
@@ -55,7 +61,7 @@ import {
   registrarAsistenciaPersonal,
   registrarConteo,
 } from "../api";
-import { modulosPara, esAdmin } from "../game/config";
+import { modulosPara, esAdmin, esGustavo } from "../game/config";
 
 const detalle = {
   fecha: "2026-11-27",
@@ -99,6 +105,24 @@ describe("navegación y permisos visuales", () => {
       />
     );
     expect(screen.queryByText("Administrar")).not.toBeInTheDocument();
+  });
+
+  it("muestra Vehículos en la vista simple de Gustavo", () => {
+    const gustavo = { nombre: "Gustavo Pérez", roles: ["BODEGUERO"], es_gustavo: true };
+    expect(esGustavo(gustavo)).toBe(true);
+    render(
+      <AppShell
+        usuario={gustavo}
+        perfil={{ nivel: 4 }}
+        pestana="dashboard"
+        onNavegar={() => {}}
+        onLogout={() => {}}
+      />
+    );
+    const sidebar = screen.getByRole("complementary", { name: "Navegación principal" });
+    expect(within(sidebar).getByRole("button", { name: /Vehículos/i })).toBeInTheDocument();
+    const movil = screen.getByRole("navigation", { name: "Navegación móvil" });
+    expect(within(movil).getByRole("button", { name: /Vehículos/i })).toBeInTheDocument();
   });
 
   it("muestra el perfil de juego arriba a la izquierda y la marca en el pie", () => {
@@ -486,5 +510,47 @@ describe("perfil de Gustavo: pestaña de personal", () => {
       expect(screen.getByText(/Sin cambios de cargo registrados/i)).toBeInTheDocument()
     );
     expect(screen.queryByRole("tab", { name: /Personal/i })).not.toBeInTheDocument();
+  });
+});
+
+describe("vista simple de Gustavo", () => {
+  const gustavo = {
+    nombre: "Gustavo",
+    email: "gustavo.bodega@jorgegas.cl",
+    roles: ["BODEGUERO"],
+    es_gustavo: true,
+  };
+
+  it("detecta al usuario Gustavo", () => {
+    expect(esGustavo(gustavo)).toBe(true);
+    expect(esGustavo({ email: "otro@jorgegas.cl" })).toBe(false);
+  });
+
+  it("muestra solo cinco accesos y oculta la gamificación", () => {
+    render(
+      <AppShell
+        usuario={gustavo}
+        perfil={{ nivel: 4, monedas_gas_coin: 99, xp: 500, cargo_efectivo: "SUBENCARGADO_BODEGA" }}
+        pestana="dashboard"
+        onNavegar={() => {}}
+        onLogout={() => {}}
+      />
+    );
+
+    const movil = screen.getByRole("navigation", { name: "Navegación móvil" });
+    expect(within(movil).getAllByRole("button")).toHaveLength(5);
+    expect(screen.queryByRole("button", { name: "Misiones" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/PJG/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
+  });
+
+  it("muestra un inicio operativo y sin puntos", async () => {
+    render(<PanelInicioSimple usuario={gustavo} onNavegar={() => {}} />);
+
+    expect(screen.getByText("Hola, Gustavo")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Registrar conteo/i })).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("Últimos movimientos")).toBeInTheDocument());
+    expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/PJG/)).not.toBeInTheDocument();
   });
 });

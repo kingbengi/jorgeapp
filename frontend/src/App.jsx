@@ -27,9 +27,10 @@ import CapacitacionesPanel from "./components/CapacitacionesPanel";
 import CambiarPasswordModal from "./components/CambiarPasswordModal";
 import SolicitarAjusteModal from "./components/SolicitarAjusteModal";
 import RewardToast from "./components/RewardToast";
-import { fechaLocalISO } from "./game/config";
+import { esGustavo, fechaLocalISO } from "./game/config";
 
 import PanelDashboard from "./panels/Dashboard";
+import PanelInicioSimple from "./panels/InicioSimple";
 import PanelBodega from "./panels/Bodega";
 import PanelConteoBodega from "./panels/ConteoBodega";
 import PanelMovimientos from "./panels/Movimientos";
@@ -345,15 +346,18 @@ export default function App() {
       >
         {aviso && <p className="jg-aviso" style={{ marginBottom: 20 }}>{aviso}</p>}
 
-        {pestana === "dashboard" && (
-          <PanelDashboard
-            datos={datos}
-            usuario={usuario}
-            cargando={cargandoGamificacion}
-            error={errorGamificacion}
-            onNavegar={setPestana}
-          />
-        )}
+        {pestana === "dashboard" &&
+          (esGustavo(usuario) ? (
+            <PanelInicioSimple usuario={usuario} onNavegar={setPestana} />
+          ) : (
+            <PanelDashboard
+              datos={datos}
+              usuario={usuario}
+              cargando={cargandoGamificacion}
+              error={errorGamificacion}
+              onNavegar={setPestana}
+            />
+          ))}
 
         {pestana === "inventario" && (
           <PanelBodega

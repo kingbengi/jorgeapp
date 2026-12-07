@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import GameIcon from "./game/Lucide";
-import { GRUPOS, esAdmin, iniciales, modulosPara, rangoVisual } from "../game/config";
+import { GRUPOS, esAdmin, esGustavo, iniciales, modulosPara, rangoVisual } from "../game/config";
 
 const CARGOS = {
   BODEGUERO: "Bodeguero",
@@ -12,12 +12,14 @@ const CARGOS = {
 };
 
 const MOVIL = ["dashboard", "inventario", "conteo", "capacitaciones", "perfil"];
+const MOVIL_SIMPLE = ["dashboard", "inventario", "conteo", "flota", "perfil"];
+const MODULOS_SIMPLES = ["dashboard", "inventario", "conteo", "movimientos", "flota", "perfil"];
 
 const superficie = "bg-[var(--tarjeta)] border-[var(--borde)]";
 
 function leerTema() {
-  if (typeof document === "undefined") return "dark";
-  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  if (typeof document === "undefined") return "light";
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
 export default function AppShell({
@@ -37,10 +39,13 @@ export default function AppShell({
   const nombre = usuario?.nombre || perfil?.usuario_nombre || "Usuario";
   const roles = usuario?.roles || [];
   const esAdminUser = esAdmin(usuario);
+  const vistaSimple = esGustavo(usuario);
   const cargo = esAdminUser
     ? "Encargado del programa"
     : CARGOS[String(perfil?.cargo_efectivo || perfil?.cargo_codigo || "").toUpperCase()] || "Operario";
-  const modulos = modulosPara(usuario);
+  const modulos = vistaSimple
+    ? modulosPara(usuario).filter((m) => MODULOS_SIMPLES.includes(m.id))
+    : modulosPara(usuario);
   const moduloActual = modulos.find((m) => m.id === pestana) || modulos[0];
   const inicialesTexto = iniciales(nombre) || "JG";
   const nivel = perfil?.nivel || 1;
@@ -86,34 +91,40 @@ export default function AppShell({
               type="button"
               onClick={() => navegar("perfil")}
               aria-label={`Abrir perfil de ${nombre}`}
-              title="Ver mi perfil de juego"
+              title="Ver mi perfil"
               className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-[var(--borde)] bg-[var(--superficie)] p-2.5 text-left transition-colors hover:border-[var(--borde-fuerte)]"
             >
               <span className="relative shrink-0">
                 <span
-                  className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl text-sm font-black text-white shadow-[0_8px_20px_rgba(255,107,0,0.28)]"
-                  style={{ background: `linear-gradient(135deg, ${rango.color}, var(--naranja))` }}
+                  className="grid h-12 w-12 place-items-center overflow-hidden rounded-2xl text-sm font-semibold text-[var(--naranja-brillo)]"
+                  style={{ background: "var(--tarjeta)" }}
                 >
                   {foto ? <img src={foto} alt="" className="h-full w-full object-cover" /> : inicialesTexto}
                 </span>
-                <span className="absolute -bottom-1 -right-1 rounded-lg border border-[var(--borde)] bg-[var(--tarjeta)] px-1.5 py-0.5 text-[10px] font-black text-[var(--naranja-brillo)]">
-                  Nv {nivel}
-                </span>
+                {!vistaSimple && (
+                  <span className="absolute -bottom-1 -right-1 rounded-lg border border-[var(--borde)] bg-[var(--tarjeta)] px-1.5 py-0.5 text-[10px] font-black text-[var(--naranja-brillo)]">
+                    Nv {nivel}
+                  </span>
+                )}
               </span>
               <span className="min-w-0 flex-1">
                 <strong className="block truncate text-sm leading-tight">{nombre}</strong>
-                <small className="block truncate text-[11px] font-semibold" style={{ color: rango.color }}>
-                  {rango.nombre}
+                <small className="block truncate text-[11px] font-medium text-[var(--texto-suave)]">
+                  {vistaSimple ? cargo : rango.nombre}
                 </small>
-                <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--fondo-2)]">
-                  <span
-                    className="block h-full rounded-full bg-[var(--degradado-naranja)] transition-[width] duration-700"
-                    style={{ width: `${Math.min(100, Number(perfil?.progreso_nivel?.progreso) || 0)}%` }}
-                  />
-                </span>
-                <small className="mt-1 block text-[10px] text-[var(--texto-suave)]">
-                  {perfil?.xp ?? 0} XP · {perfil?.monedas_gas_coin ?? 0} PJG
-                </small>
+                {!vistaSimple && (
+                  <>
+                    <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-[var(--fondo-2)]">
+                      <span
+                        className="block h-full rounded-full bg-[var(--degradado-naranja)] transition-[width] duration-700"
+                        style={{ width: `${Math.min(100, Number(perfil?.progreso_nivel?.progreso) || 0)}%` }}
+                      />
+                    </span>
+                    <small className="mt-1 block text-[10px] text-[var(--texto-suave)]">
+                      {perfil?.xp ?? 0} XP · {perfil?.monedas_gas_coin ?? 0} PJG
+                    </small>
+                  </>
+                )}
               </span>
             </button>
             <button
@@ -144,19 +155,17 @@ export default function AppShell({
                         disabled={pendiente}
                         aria-current={activo ? "page" : undefined}
                         onClick={() => navegar(modulo.id)}
-                        className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition-colors ${
-                          activo ? "text-[var(--texto)]" : "text-[var(--texto-suave)] hover:bg-[var(--superficie)] hover:text-[var(--texto)]"
+                        className={`relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-colors ${
+                          activo
+                            ? "border border-[var(--borde)] bg-[var(--superficie)] text-[var(--texto)]"
+                            : "border border-transparent text-[var(--texto-suave)] hover:bg-[var(--superficie)] hover:text-[var(--texto)]"
                         } ${pendiente ? "cursor-not-allowed opacity-40" : ""}`}
-                        style={activo ? { background: "var(--degradado-naranja-suave)", boxShadow: "inset 3px 0 0 var(--naranja)" } : undefined}
                       >
-                        {activo && (
-                          <motion.span
-                            layoutId="nav-activo"
-                            className="absolute -left-3 h-6 w-1 rounded-r-full bg-[var(--naranja)]"
-                            transition={transicion}
-                          />
-                        )}
-                        <GameIcon name={modulo.icono} size={18} />
+                        <GameIcon
+                          name={modulo.icono}
+                          size={18}
+                          className={activo ? "text-[var(--naranja-brillo)]" : undefined}
+                        />
                         <span className="flex-1">{modulo.etiqueta}</span>
                         {modulo.soloAdmin && <GameIcon name="shield" size={13} className="text-[var(--texto-suave)]" />}
                         {pendiente && <span className="text-[9px] uppercase text-[var(--texto-suave)]">Pronto</span>}
@@ -176,29 +185,31 @@ export default function AppShell({
               className="h-7 w-7 rounded-lg bg-white object-contain p-0.5"
             />
             <span>
-              <span className="block text-[11px] font-black tracking-[0.14em]">JORGEGAS</span>
-              <span className="block text-[9px] font-bold uppercase tracking-widest text-[var(--texto-suave)]">
-                Gestión en modo juego
+              <span className="block text-[11px] font-semibold tracking-[0.12em]">JORGEGAS</span>
+              <span className="block text-[9px] font-medium uppercase tracking-widest text-[var(--texto-suave)]">
+                Centro de operaciones
               </span>
             </span>
           </div>
-          <div className="rounded-2xl border border-[var(--borde)] bg-[var(--superficie)] p-3">
-            <div className="flex items-center justify-between text-xs">
-              <span className="text-[var(--texto-suave)]">PJG</span>
-              <strong className="tabular-nums text-[var(--oro)]">{perfil?.monedas_gas_coin ?? 0}</strong>
+          {!vistaSimple && (
+            <div className="rounded-2xl border border-[var(--borde)] bg-[var(--superficie)] p-3">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[var(--texto-suave)]">PJG</span>
+                <strong className="tabular-nums text-[var(--oro)]">{perfil?.monedas_gas_coin ?? 0}</strong>
+              </div>
+              <div className="mt-1 flex items-center justify-between text-xs">
+                <span className="text-[var(--texto-suave)]">Nivel</span>
+                <strong className="tabular-nums">{nivel}</strong>
+              </div>
+              <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--fondo-2)]">
+                <div
+                  className="h-full rounded-full bg-[var(--degradado-naranja)] transition-[width] duration-700"
+                  style={{ width: `${Math.min(100, Number(perfil?.progreso_nivel?.progreso) || 0)}%` }}
+                />
+              </div>
+              <p className="mt-1 text-[10px] text-[var(--texto-suave)]">{rango.nombre}</p>
             </div>
-            <div className="mt-1 flex items-center justify-between text-xs">
-              <span className="text-[var(--texto-suave)]">Nivel</span>
-              <strong className="tabular-nums">{nivel}</strong>
-            </div>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-[var(--fondo-2)]">
-              <div
-                className="h-full rounded-full bg-[var(--degradado-naranja)] transition-[width] duration-700"
-                style={{ width: `${Math.min(100, Number(perfil?.progreso_nivel?.progreso) || 0)}%` }}
-              />
-            </div>
-            <p className="mt-1 text-[10px] text-[var(--texto-suave)]">{rango.nombre}</p>
-          </div>
+          )}
         </div>
       </aside>
 
@@ -242,7 +253,7 @@ export default function AppShell({
               >
                 <GameIcon name="bell" size={19} />
                 {notificaciones.length > 0 && (
-                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--naranja)] shadow-[0_0_8px_var(--naranja)]" />
+                  <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--naranja)]" />
                 )}
               </button>
               {notifAbierto && (
@@ -279,7 +290,7 @@ export default function AppShell({
               onClick={() => navegar("perfil")}
               className="hidden items-center gap-2 rounded-xl border border-[var(--borde)] bg-[var(--superficie)] px-2 py-1.5 sm:flex"
             >
-              <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-[var(--degradado-naranja)] text-xs font-black text-white">
+              <span className="grid h-8 w-8 place-items-center overflow-hidden rounded-full bg-[var(--superficie)] text-xs font-semibold text-[var(--naranja-brillo)]">
                 {foto ? <img src={foto} alt="" className="h-full w-full object-cover" /> : inicialesTexto}
               </span>
               <span className="text-left">
@@ -301,7 +312,7 @@ export default function AppShell({
         </header>
 
         <main className="mx-auto max-w-7xl px-4 pb-24 pt-6 lg:px-8 lg:pb-10">
-          {pestana !== "dashboard" && (
+          {pestana !== "dashboard" && !vistaSimple && (
             <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl border border-[var(--borde)] bg-[var(--tarjeta)] px-4 py-3 backdrop-blur-xl">
               <span className="jg-chip jg-chip--xp">Nivel {nivel}</span>
               <span className="jg-chip">{rango.nombre}</span>
@@ -323,7 +334,7 @@ export default function AppShell({
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--borde)] bg-[var(--tarjeta)]/95 px-1 py-1.5 backdrop-blur lg:hidden"
         aria-label="Navegación móvil"
       >
-        {MOVIL.map((id) => {
+        {(vistaSimple ? MOVIL_SIMPLE : MOVIL).map((id) => {
           const modulo = modulos.find((m) => m.id === id);
           if (!modulo) return null;
           const activo = pestana === id;
@@ -333,25 +344,26 @@ export default function AppShell({
               type="button"
               onClick={() => navegar(id)}
               aria-current={activo ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-bold transition-colors ${
-                activo ? "text-[var(--naranja-brillo)]" : "text-[var(--texto-suave)]"
+              className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium transition-colors ${
+                activo ? "bg-[var(--superficie)] text-[var(--naranja-brillo)]" : "text-[var(--texto-suave)]"
               }`}
-              style={activo ? { background: "var(--degradado-naranja-suave)" } : undefined}
             >
               <GameIcon name={modulo.icono} size={22} />
               <span className="truncate">{modulo.corta || modulo.etiqueta}</span>
             </button>
           );
         })}
-        <button
-          type="button"
-          onClick={() => setMenuAbierto(true)}
-          aria-label="Ver todas las pestañas"
-          className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-bold text-[var(--texto-suave)] transition-colors hover:text-[var(--naranja-brillo)]"
-        >
-          <GameIcon name="menu" size={22} />
-          <span>Más</span>
-        </button>
+        {!vistaSimple && (
+          <button
+            type="button"
+            onClick={() => setMenuAbierto(true)}
+            aria-label="Ver todas las pestañas"
+            className="flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-bold text-[var(--texto-suave)] transition-colors hover:text-[var(--naranja-brillo)]"
+          >
+            <GameIcon name="menu" size={22} />
+            <span>Más</span>
+          </button>
+        )}
       </nav>
     </div>
   );
