@@ -1,7 +1,15 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import GameIcon from "./game/Lucide";
-import { GRUPOS, esAdmin, esGustavo, iniciales, modulosPara, rangoVisual } from "../game/config";
+import {
+  GRUPOS,
+  esAdmin,
+  esGustavo,
+  esLoreto,
+  iniciales,
+  modulosPara,
+  rangoVisual,
+} from "../game/config";
 
 const CARGOS = {
   BODEGUERO: "Bodeguero",
@@ -40,6 +48,7 @@ export default function AppShell({
   const roles = usuario?.roles || [];
   const esAdminUser = esAdmin(usuario);
   const vistaSimple = esGustavo(usuario);
+  const esLoretoUser = esLoreto(usuario);
   const cargo = esAdminUser
     ? "Encargado del programa"
     : CARGOS[String(perfil?.cargo_efectivo || perfil?.cargo_codigo || "").toUpperCase()] || "Operario";
@@ -334,26 +343,49 @@ export default function AppShell({
         className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-around border-t border-[var(--borde)] bg-[var(--tarjeta)]/95 px-1 py-1.5 backdrop-blur lg:hidden"
         aria-label="Navegación móvil"
       >
-        {(vistaSimple ? MOVIL_SIMPLE : MOVIL).map((id) => {
-          const modulo = modulos.find((m) => m.id === id);
-          if (!modulo) return null;
-          const activo = pestana === id;
-          return (
-            <button
-              key={id}
-              type="button"
-              onClick={() => navegar(id)}
-              aria-current={activo ? "page" : undefined}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium transition-colors ${
-                activo ? "bg-[var(--superficie)] text-[var(--naranja-brillo)]" : "text-[var(--texto-suave)]"
-              }`}
-            >
-              <GameIcon name={modulo.icono} size={22} />
-              <span className="truncate">{modulo.corta || modulo.etiqueta}</span>
-            </button>
-          );
-        })}
-        {!vistaSimple && (
+        {(() => {
+          if (esLoretoUser) {
+            return ["pedidos", "mapa", "integraciones"].map((id) => {
+              const modulo = modulos.find((m) => m.id === id);
+              if (!modulo) return null;
+              const activo = pestana === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => navegar(id)}
+                  aria-current={activo ? "page" : undefined}
+                  className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium transition-colors ${
+                    activo ? "bg-[var(--superficie)] text-[var(--naranja-brillo)]" : "text-[var(--texto-suave)]"
+                  }`}
+                >
+                  <GameIcon name={modulo.icono} size={22} />
+                  <span className="truncate">{modulo.corta || modulo.etiqueta}</span>
+                </button>
+              );
+            });
+          }
+          return (vistaSimple ? MOVIL_SIMPLE : MOVIL).map((id) => {
+            const modulo = modulos.find((m) => m.id === id);
+            if (!modulo) return null;
+            const activo = pestana === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => navegar(id)}
+                aria-current={activo ? "page" : undefined}
+                className={`flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-2 text-[11px] font-medium transition-colors ${
+                  activo ? "bg-[var(--superficie)] text-[var(--naranja-brillo)]" : "text-[var(--texto-suave)]"
+                }`}
+              >
+                <GameIcon name={modulo.icono} size={22} />
+                <span className="truncate">{modulo.corta || modulo.etiqueta}</span>
+              </button>
+            );
+          });
+        })()}
+        {!vistaSimple && !esLoretoUser && (
           <button
             type="button"
             onClick={() => setMenuAbierto(true)}

@@ -15,6 +15,7 @@ class Cargo(models.TextChoices):
     SUBENCARGADO_BODEGA = "SUBENCARGADO_BODEGA", "Subencargado de Bodega"
     ENCARGADO_BODEGA = "ENCARGADO_BODEGA", "Encargado de Bodega"
     MECANICO = "MECANICO", "Mecánico"
+    SECRETARIA = "SECRETARIA", "Secretaria"
 
     @classmethod
     def normalizar(cls, valor):
@@ -37,6 +38,8 @@ class Cargo(models.TextChoices):
             "MECANICO": cls.MECANICO,
             "MECANICA": cls.MECANICO,
             "MECANICO_TALLER": cls.MECANICO,
+            "SECRETARIA": cls.SECRETARIA,
+            "SECRETARIO": cls.SECRETARIA,
         }
         return alias.get(texto)
 

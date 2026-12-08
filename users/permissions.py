@@ -3,8 +3,14 @@ from rest_framework.permissions import BasePermission
 from users.services import (
     es_administrador,
     es_usuario_gustavo,
+    es_usuario_loreto,
     puede_validar_movimiento,
 )
+
+
+def es_loreto(user):
+    """Indica si el usuario es la cuenta de Loreta (secretaria de oficina)."""
+    return es_usuario_loreto(user)
 
 
 class PuedeAcceder(BasePermission):
@@ -65,6 +71,28 @@ class PuedeGestionarFotosCamion(PuedeAcceder):
         if not super().has_permission(request, view):
             return False
         return es_administrador(request.user) or es_usuario_gustavo(request.user)
+
+
+class EsLoreto(PuedeAcceder):
+    """Sólo la cuenta de Loreta puede ingresar y gestionar pedidos.
+
+    Se comprueba la identidad de la cuenta (no el cargo ni el rol), de modo
+    que un ascenso a secretaria no habilita automáticamente el módulo.
+    """
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        return es_loreto(request.user)
+
+
+class EsLoretoOAdministrador(PuedeAcceder):
+    """Loreta o un administrador pueden acceder."""
+
+    def has_permission(self, request, view):
+        if not super().has_permission(request, view):
+            return False
+        return es_loreto(request.user) or es_administrador(request.user)
 
 
 class PuedeValidarMovimiento(PuedeAcceder):

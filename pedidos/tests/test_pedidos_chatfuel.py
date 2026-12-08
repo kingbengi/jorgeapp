@@ -144,9 +144,12 @@ class TestPedidosChatfuel:
         assert response.status_code == 400
         assert Pedido.objects.count() == 0
 
-    def test_get_no_esta_permitido(self):
+    def test_get_requiere_auth_administrativa(self):
+        # GET /api/pedidos/ ahora lista pedidos para administración; la clave
+        # de Chatfuel (no JWT administrativo) no alcanza. Cobertura del
+        # listado administrativo vive en pedidos/tests/test_central_pedidos.py.
         response = _cliente().get(
             URL_CON_BARRA, HTTP_AUTHORIZATION=f"Bearer {CLAVE}"
         )
 
-        assert response.status_code == 405
+        assert response.status_code == 401

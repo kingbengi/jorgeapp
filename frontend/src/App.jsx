@@ -27,7 +27,7 @@ import CapacitacionesPanel from "./components/CapacitacionesPanel";
 import CambiarPasswordModal from "./components/CambiarPasswordModal";
 import SolicitarAjusteModal from "./components/SolicitarAjusteModal";
 import RewardToast from "./components/RewardToast";
-import { esGustavo, fechaLocalISO } from "./game/config";
+import { esGustavo, esLoreto, fechaLocalISO } from "./game/config";
 
 import PanelDashboard from "./panels/Dashboard";
 import PanelInicioSimple from "./panels/InicioSimple";
@@ -42,6 +42,9 @@ import PanelPJG from "./panels/PJG";
 import PanelClasificacion from "./panels/Clasificacion";
 import PanelNotificaciones from "./panels/Notificaciones";
 import PanelAdmin from "./panels/AdminCentro";
+import PanelPedidos from "./components/PanelPedidos";
+import PanelMapaPedidos from "./components/PanelMapaPedidos";
+import PanelIntegraciones from "./components/PanelIntegraciones";
 
 const OPERACIONES = [
   { valor: "COMPRA", etiqueta: "Compra" },
@@ -160,7 +163,7 @@ export default function App() {
   }, [autenticado, usuario?.id, usuario?.debe_cambiar_password, refrescarGamificacion]);
 
   const cargarDatos = useCallback(async () => {
-    if (!autenticado || pestana !== "inventario" || usuario?.debe_cambiar_password) return;
+    if (!autenticado || pestanaEfectiva !== "inventario" || usuario?.debe_cambiar_password) return;
     setCargando(true);
     setError(null);
     try {
@@ -227,7 +230,7 @@ export default function App() {
     await login(email, password);
     setUsuario(getUser());
     setAutenticado(true);
-    setPestana("dashboard");
+    setPestana(esLoreto(usuario) ? "pedidos" : "dashboard");
     setMensajeLogin(null);
     setAviso(null);
     prevStats.current = null;
@@ -334,19 +337,25 @@ export default function App() {
   // de reintento en cada panel.
   const cargandoGamificacion = !perfil && !errorGamificacion;
 
+  const esLoretoUser = esLoreto(usuario);
+  const pestanasLoreto = ["pedidos", "mapa", "integraciones"];
+  const pestanaEfectiva = esLoretoUser
+    ? (pestanasLoreto.includes(pestana) ? pestana : "pedidos")
+    : pestana;
+
   return (
     <>
       <AppShell
         usuario={usuario}
         perfil={perfil}
-        pestana={pestana}
+        pestana={pestanaEfectiva}
         onNavegar={setPestana}
         onLogout={handleLogout}
         notificaciones={notificaciones}
       >
         {aviso && <p className="jg-aviso" style={{ marginBottom: 20 }}>{aviso}</p>}
 
-        {pestana === "dashboard" &&
+        {pestanaEfectiva === "dashboard" &&
           (esGustavo(usuario) ? (
             <PanelInicioSimple usuario={usuario} onNavegar={setPestana} />
           ) : (
@@ -359,7 +368,7 @@ export default function App() {
             />
           ))}
 
-        {pestana === "inventario" && (
+        {pestanaEfectiva === "inventario" && (
           <PanelBodega
             fecha={fecha}
             onFecha={setFecha}
@@ -384,14 +393,14 @@ export default function App() {
           />
         )}
 
-        {pestana === "conteo" && (
+        {pestanaEfectiva === "conteo" && (
           <PanelConteoBodega
             onAviso={setAviso}
             onActualizado={refrescarGamificacion}
           />
         )}
 
-        {pestana === "movimientos" && (
+        {pestanaEfectiva === "movimientos" && (
           <PanelMovimientos
             usuario={usuario}
             onValidar={handleValidar}
@@ -404,9 +413,9 @@ export default function App() {
           />
         )}
 
-        {pestana === "flota" && <PanelFlota usuario={usuario} onGuardado={refrescarGamificacion} />}
+        {pestanaEfectiva === "flota" && <PanelFlota usuario={usuario} onGuardado={refrescarGamificacion} />}
 
-        {pestana === "misiones" && (
+        {pestanaEfectiva === "misiones" && (
           <PanelMisiones
             datos={datos}
             usuario={usuario}
@@ -415,7 +424,7 @@ export default function App() {
             onRecargar={refrescarGamificacion}
           />
         )}
-        {pestana === "perfil" && (
+        {pestanaEfectiva === "perfil" && (
           <PanelPerfil
             datos={datos}
             usuario={usuario}
@@ -430,12 +439,15 @@ export default function App() {
             }}
           />
         )}
-        {pestana === "logros" && <PanelLogros datos={datos} cargando={cargandoGamificacion} error={errorGamificacion} />}
-        {pestana === "pjg" && <PanelPJG datos={datos} cargando={cargandoGamificacion} error={errorGamificacion} />}
-        {pestana === "clasificacion" && <PanelClasificacion usuario={usuario} datos={datos} />}
-        {pestana === "notificaciones" && <PanelNotificaciones datos={datos} />}
-        {pestana === "admin" && <PanelAdmin datos={datos} />}
-        {pestana === "capacitaciones" && <CapacitacionesPanel usuario={usuario} />}
+        {pestanaEfectiva === "logros" && <PanelLogros datos={datos} cargando={cargandoGamificacion} error={errorGamificacion} />}
+        {pestanaEfectiva === "pjg" && <PanelPJG datos={datos} cargando={cargandoGamificacion} error={errorGamificacion} />}
+        {pestanaEfectiva === "clasificacion" && <PanelClasificacion usuario={usuario} datos={datos} />}
+        {pestanaEfectiva === "notificaciones" && <PanelNotificaciones datos={datos} />}
+        {pestanaEfectiva === "admin" && <PanelAdmin datos={datos} />}
+        {pestanaEfectiva === "capacitaciones" && <CapacitacionesPanel usuario={usuario} />}
+        {pestanaEfectiva === "pedidos" && <PanelPedidos />}
+        {pestanaEfectiva === "mapa" && <PanelMapaPedidos />}
+        {pestanaEfectiva === "integraciones" && <PanelIntegraciones />}
       </AppShell>
 
       {OPERACIONES.some((op) => op.valor === modal) && (

@@ -6,8 +6,9 @@ from rest_framework.views import APIView
 
 from auditoria.services import registrar_auditoria
 from flota.models import Camion
-from flota.serializers import CamionFotoSerializer, CamionSerializer
+from flota.serializers import CamionFotoSerializer, CamionSerializer, CamionUbicacionSerializer
 from users.permissions import (
+    EsLoretoOAdministrador,
     IsAdministrador,
     PuedeAcceder,
     PuedeGestionarFotosCamion,
@@ -122,6 +123,31 @@ class CamionDetailView(generics.RetrieveUpdateDestroyAPIView):
             entidad_id=pk,
             detalle=datos,
         )
+
+
+class CamionUbicacionView(APIView):
+    """Actualiza sólo la ubicación geográfica del camión."""
+
+    permission_classes = [EsLoretoOAdministrador]
+
+    def patch(self, request, pk):
+        camion = get_object_or_404(Camion, pk=pk)
+        serializer = CamionUbicacionSerializer(camion, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        registrar_auditoria(
+            usuario=request.user,
+            accion="EDITAR_UBICACION_CAMION",
+            entidad="CAMION",
+            entidad_id=camion.pk,
+            detalle={
+                "patente": camion.patente,
+                "latitud": str(camion.latitud),
+                "longitud": str(camion.longitud),
+                "ubicacion_confirmada": camion.ubicacion_confirmada,
+            },
+        )
+        return Response(CamionSerializer(camion, context={"request": request}).data)
 
 
 class CamionFotoUpdateView(APIView):

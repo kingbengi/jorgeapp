@@ -1,13 +1,35 @@
-from django.urls import path
+from django.urls import path, re_path
 
 from pedidos import views
 
 app_name = "pedidos"
 
-# La ruta canónica es "/api/pedidos/" (config/urls.py incluye este módulo
-# también con barra final). Se acepta sin barra porque el bloque HTTP de
-# Chatfuel suele configurarse así y un redirect 301/302 en un POST puede
-# perder el cuerpo o no ser seguido por el cliente.
 urlpatterns = [
-    path("", views.PedidoChatfuelView.as_view(), name="pedidos-crear"),
+    path("", views.PedidoListCreateView.as_view(), name="pedidos"),
+    path("admin/", views.PedidoCreateView.as_view(), name="pedido-crear-admin"),
+    path(
+        "integraciones/chatfuel/",
+        views.IntegracionesChatfuelView.as_view(),
+        name="integraciones-chatfuel",
+    ),
+    path(
+        "integraciones/chatfuel/probar/",
+        views.IntegracionesChatfuelProbarView.as_view(),
+        name="integraciones-chatfuel-probar",
+    ),
+    re_path(
+        r"^(?P<pk>\d+)/$",
+        views.PedidoDetailView.as_view(),
+        name="pedido-detalle",
+    ),
+    re_path(
+        r"^(?P<pedido_id>JG-\d{6})/$",
+        views.PedidoDetailView.as_view(),
+        name="pedido-detalle-id",
+    ),
+    re_path(
+        r"^(?P<pedido_id>JG-\d{6})/ubicar/$",
+        views.PedidoUbicarView.as_view(),
+        name="pedido-ubicar",
+    ),
 ]

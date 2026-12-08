@@ -37,6 +37,9 @@ class CamionSerializer(CamionFotoBaseSerializer):
             "observaciones",
             "foto",
             "foto_url",
+            "latitud",
+            "longitud",
+            "ubicacion_confirmada",
             "activo",
             "creado_en",
             "actualizado_en",
@@ -48,6 +51,16 @@ class CamionSerializer(CamionFotoBaseSerializer):
         if not patente:
             raise serializers.ValidationError("La patente es obligatoria.")
         return patente
+
+    def validate_latitud(self, value):
+        if value is not None and (value < -90 or value > 90):
+            raise serializers.ValidationError("La latitud debe estar entre -90 y 90.")
+        return value
+
+    def validate_longitud(self, value):
+        if value is not None and (value < -180 or value > 180):
+            raise serializers.ValidationError("La longitud debe estar entre -180 y 180.")
+        return value
 
     def validate(self, attrs):
         estado = attrs.get("estado") or (self.instance.estado if self.instance else Camion.Estado.OPERATIVO)
@@ -69,3 +82,21 @@ class CamionFotoSerializer(CamionFotoBaseSerializer):
         fields = ["id", "patente", "foto", "foto_url"]
         read_only_fields = ["id", "patente", "foto_url"]
         extra_kwargs = {"foto": {"required": True}}
+
+
+class CamionUbicacionSerializer(serializers.ModelSerializer):
+    """Sólo ubicación geográfica del camión."""
+
+    class Meta:
+        model = Camion
+        fields = ["latitud", "longitud", "ubicacion_confirmada"]
+
+    def validate_latitud(self, value):
+        if value is not None and (value < -90 or value > 90):
+            raise serializers.ValidationError("La latitud debe estar entre -90 y 90.")
+        return value
+
+    def validate_longitud(self, value):
+        if value is not None and (value < -180 or value > 180):
+            raise serializers.ValidationError("La longitud debe estar entre -180 y 180.")
+        return value

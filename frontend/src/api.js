@@ -195,6 +195,9 @@ export const crearCamion = (payload) =>
 export const actualizarCamion = (id, payload) =>
   api(`/flota/camiones/${id}/`, { method: "PATCH", body: payload });
 
+export const actualizarUbicacionCamion = (id, payload) =>
+  api(`/flota/camiones/${id}/ubicacion/`, { method: "PATCH", body: payload });
+
 export const eliminarCamion = (id) =>
   api(`/flota/camiones/${id}/`, { method: "DELETE" });
 
@@ -365,6 +368,22 @@ export const solicitarAjuste = (movimientoId, cambios, motivo) =>
   });
 
 export const listarAjustes = () => api("/inventario/ajustes/");
+
+export const listarPedidos = () => api("/pedidos/");
+
+export const crearPedido = (payload) =>
+  api("/pedidos/admin/", { method: "POST", body: payload });
+
+export const actualizarPedido = (id, payload) =>
+  api(`/pedidos/${id}/`, { method: "PATCH", body: payload });
+
+export const eliminarPedido = (id) =>
+  api(`/pedidos/${id}/`, { method: "DELETE" });
+
+export const obtenerIntegracionesChatfuel = () => api("/pedidos/integraciones/chatfuel/");
+
+export const probarIntegracionChatfuel = () =>
+  api("/pedidos/integraciones/chatfuel/probar/", { method: "POST", body: {} });
 
 export const listarCursos = (filtros = {}) => {
   const params = new URLSearchParams();

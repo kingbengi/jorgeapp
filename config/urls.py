@@ -4,10 +4,11 @@ from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
 
-from config.views import health
+from config.views import health, index
 from pedidos.views import PedidoChatfuelView
 
 urlpatterns = [
+    path("", index, name="index"),
     path("health", health, name="health"),
     path("health/", health, name="health-slash"),
     path("admin/", admin.site.urls),
@@ -19,6 +20,7 @@ urlpatterns = [
     path("api/auditoria/", include("auditoria.urls")),
     path("api/estadisticas/", include("estadisticas.urls")),
     path("api/capacitaciones/", include("capacitaciones.urls")),
+    # Chatfuel (POST) + panel administrativo (GET/PATCH...) en /api/pedidos/.
     # Ambas variantes a propósito: el bloque HTTP de Chatfuel suele apuntar
     # a "/api/pedidos" sin barra final, y un redirect en un POST puede
     # perder el cuerpo. La canónica para configurar es con barra final.

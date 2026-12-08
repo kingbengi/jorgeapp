@@ -3,6 +3,7 @@ import {
   Bell,
   BookOpen,
   Camera,
+  MapPin,
   Check,
   Image as ImageIcon,
   CheckCheck,
@@ -123,6 +124,7 @@ const MAPA = {
   galeria: ImageIcon,
   tabla: List,
   buscar: Search,
+  mapa: MapPin,
   descargar: Download,
   recargar: RefreshCw,
 };

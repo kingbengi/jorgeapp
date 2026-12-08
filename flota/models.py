@@ -33,6 +33,24 @@ class Camion(models.Model):
         null=True,
         help_text="Foto del camión (máximo 5 MB).",
     )
+    latitud = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        help_text="Latitud de la ubicación actual del camión.",
+    )
+    longitud = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        help_text="Longitud de la ubicación actual del camión.",
+    )
+    ubicacion_confirmada = models.BooleanField(
+        default=False,
+        help_text="Indica si la ubicación actual fue confirmada en el mapa.",
+    )
     activo = models.BooleanField(default=True)
     creado_en = models.DateTimeField(auto_now_add=True)
     actualizado_en = models.DateTimeField(auto_now=True)

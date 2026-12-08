@@ -9,7 +9,7 @@ from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, Ou
 
 from users.choices import Cargo
 from users.models import AsistenciaDiaria, HistorialCargo, PersonalAsistencia, Rol, User, UserRol, WorkerProfile
-from users.services import es_usuario_gustavo
+from users.services import es_usuario_gustavo, es_usuario_loreto
 
 
 def obtener_roles_usuario(user):
@@ -47,6 +47,7 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
             "nombre": user.nombre,
             "roles": obtener_roles_usuario(user),
             "es_gustavo": es_usuario_gustavo(user),
+            "es_loreto": es_usuario_loreto(user),
         }
         return data
 
@@ -117,6 +118,7 @@ class UserSerializer(serializers.ModelSerializer):
     roles = serializers.SerializerMethodField()
     edad = serializers.SerializerMethodField()
     es_gustavo = serializers.SerializerMethodField()
+    es_loreto = serializers.SerializerMethodField()
     foto = serializers.ImageField(read_only=True, allow_null=True)
     # Sin password, ModelSerializer crea usuarios con hash inutilizable y
     # nadie puede iniciar sesión con la cuenta recién creada.
@@ -135,6 +137,7 @@ class UserSerializer(serializers.ModelSerializer):
             "foto",
             "roles",
             "es_gustavo",
+            "es_loreto",
             "password",
             "rol",
             "debe_cambiar_password",
@@ -161,6 +164,9 @@ class UserSerializer(serializers.ModelSerializer):
 
     def get_es_gustavo(self, obj):
         return es_usuario_gustavo(obj)
+
+    def get_es_loreto(self, obj):
+        return es_usuario_loreto(obj)
 
     def create(self, validated_data):
         from users.services_cargos import asignar_rol

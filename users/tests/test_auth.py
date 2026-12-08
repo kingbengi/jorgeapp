@@ -47,6 +47,7 @@ class AuthEndpointsTests(APITestCase):
                 "nombre": "Admin",
                 "roles": ["ADMIN"],
                 "es_gustavo": False,
+                "es_loreto": False,
             },
         )
 

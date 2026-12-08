@@ -65,6 +65,15 @@ export function esGustavo(usuario) {
   return email === "gustavo.bodega@jorgegas.cl";
 }
 
+// Solo la cuenta de Loreta puede ver el módulo de pedidos.
+export function esLoreto(usuario) {
+  if (!usuario) return false;
+  if (usuario.es_loreto != null) return Boolean(usuario.es_loreto);
+  const email = String(usuario.email || "").toLowerCase();
+  const username = String(usuario.username || "").toLowerCase();
+  return email === "loreto.secretaria@jorgegas.cl" || username === "loreto.secretaria";
+}
+
 /* Registro de módulos. Las rutas operativas existentes conservan su clave
    (inventario, capacitaciones). Los módulos sin backend disponible se marcan
    como pendientes y nunca muestran datos inventados. */
@@ -82,6 +91,9 @@ export const MODULOS = [
   { id: "clasificacion", etiqueta: "Ranking", corta: "Ranking", icono: "trofeo", grupo: "MÁS" },
   { id: "notificaciones", etiqueta: "Avisos", corta: "Avisos", icono: "campana", grupo: "MÁS" },
   { id: "admin", etiqueta: "Administrar", corta: "Panel", icono: "consola", grupo: "MÁS", soloAdmin: true },
+  { id: "pedidos", etiqueta: "Pedidos", corta: "Pedidos", icono: "tabla", grupo: "MÁS", soloLoreto: true },
+  { id: "mapa", etiqueta: "Mapa", corta: "Mapa", icono: "mapa", grupo: "MÁS", soloLoreto: true },
+  { id: "integraciones", etiqueta: "Integraciones", corta: "Integraciones", icono: "consola", grupo: "MÁS", soloLoreto: true },
   { id: "taller", etiqueta: "Taller", icono: "llave", grupo: "PRÓXIMAMENTE", estado: "pendiente" },
   { id: "seguridad", etiqueta: "Seguridad", icono: "escudo", grupo: "PRÓXIMAMENTE", estado: "pendiente" },
   { id: "clientes", etiqueta: "Clientes", icono: "usuarios", grupo: "PRÓXIMAMENTE", estado: "pendiente" },
@@ -93,7 +105,13 @@ export const MODULOS = [
 export const GRUPOS = ["PRINCIPAL", "MÁS", "PRÓXIMAMENTE"];
 
 export function modulosPara(usuario) {
-  return MODULOS.filter((modulo) => !modulo.soloAdmin || esAdmin(usuario));
+  if (esLoreto(usuario)) {
+    return MODULOS.filter((modulo) => ["pedidos", "mapa", "integraciones"].includes(modulo.id));
+  }
+  return MODULOS.filter(
+    (modulo) =>
+      (!modulo.soloAdmin || esAdmin(usuario)) && (!modulo.soloLoreto || esLoreto(usuario))
+  );
 }
 
 /* --------------------------------------------------------------------------
