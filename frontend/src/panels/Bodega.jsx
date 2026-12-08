@@ -2,7 +2,8 @@ import { useMemo, useRef, useState } from "react";
 import { eliminarMovimiento } from "../api";
 import { motion, useReducedMotion } from "framer-motion";
 import GameIcon from "../components/game/Lucide";
-import { EmptyState, LoadingSkeleton } from "../components/game/Basicos";
+import { EmptyState, LoadingSkeleton, StatCard } from "../components/game/Basicos";
+import Indicadores from "../components/Indicadores";
 import HistorialMovimientos from "../components/HistorialMovimientos";
 import RegistroJornadaRapidoModal from "../components/RegistroJornadaRapidoModal";
 import { esAdmin, fechaLocalISO, formatearFecha } from "../game/config";
@@ -299,10 +300,12 @@ export default function Bodega({
         <>
           <section className={card + " p-5"}>
             <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--naranja-brillo)]">Mi bodega</p>
-            <StatCard icono="check" etiqueta="Cilindros llenos" valor={totalLlenos} nota="Disponibles para entrega" />
-            <StatCard icono="gas" etiqueta="Cilindros vacíos" valor={totalVacios} nota="En recuperación" />
-            <StatCard icono="alerta" etiqueta="Alertas" valor={negativos.length} nota={negativos.length ? "Saldos negativos" : "Saldos correctos"} />
-          </div>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <StatCard icono="check" etiqueta="Cilindros llenos" valor={totalLlenos} nota="Disponibles para entrega" />
+              <StatCard icono="gas" etiqueta="Cilindros vacíos" valor={totalVacios} nota="En recuperación" />
+              <StatCard icono="alerta" etiqueta="Alertas" valor={negativos.length} nota={negativos.length ? "Saldos negativos" : "Saldos correctos"} />
+            </div>
+          </section>
 
           {negativos.length > 0 && (
             <div className="flex items-start gap-3 rounded-2xl border border-[var(--peligro)]/40 bg-[var(--peligro)]/10 px-4 py-3 text-sm" role="alert">
