@@ -4,11 +4,10 @@ from django.contrib import admin
 from django.urls import include, path, re_path
 from django.views.static import serve
 
-from config.views import health, index
+from config.views import health
 from pedidos.views import PedidoChatfuelView
 
 urlpatterns = [
-    path("", index, name="index"),
     path("health", health, name="health"),
     path("health/", health, name="health-slash"),
     path("admin/", admin.site.urls),
