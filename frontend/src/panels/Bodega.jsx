@@ -1,14 +1,12 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { eliminarMovimiento } from "../api";
 import { motion, useReducedMotion } from "framer-motion";
 import GameIcon from "../components/game/Lucide";
-import { EmptyState, LoadingSkeleton, StatCard } from "../components/game/Basicos";
-import Indicadores from "../components/Indicadores";
+import { EmptyState, LoadingSkeleton } from "../components/game/Basicos";
 import HistorialMovimientos from "../components/HistorialMovimientos";
 import RegistroJornadaRapidoModal from "../components/RegistroJornadaRapidoModal";
-import { categoricalIcon, esAdmin, fechaLocalISO } from "../game/config";
+import { esAdmin, fechaLocalISO, formatearFecha } from "../game/config";
 
-const COLORES = { "5": "#FF9500", "11": "#FF6B00", "15": "#C2410C", "45": "#7C2D12" };
 const ICONOS_OPERACION = {
   COMPRA: "caja", ENTRADA: "camion", VENTA: "carro", MERMA: "alerta",
   DEVOLUCION: "check", INTERCAMBIO: "caja", CANJE: "camion",
@@ -24,12 +22,20 @@ function ayerISO() {
   return fechaLocalISO(d);
 }
 
-function CategoriaCard({ fila, color, reduce, onRegistrar }) {
+function etiquetaEstadoStock(fila) {
+  const llenos = Number(fila.final_lleno || 0);
+  const vacios = Number(fila.final_vacio || 0);
+  const total = llenos + vacios;
+  if (total <= 0) return { etiqueta: "Sin stock", tono: "peligro" };
+  if (llenos <= 2) return { etiqueta: "Stock bajo", tono: "advertencia" };
+  return { etiqueta: "Saldo estable", tono: "exito" };
+}
+
+function CategoriaCard({ fila, reduce, onRegistrar }) {
   const llenos = Number(fila.final_lleno || 0);
   const vacios = Number(fila.final_vacio || 0);
   const total = llenos + vacios;
   const pct = total > 0 ? Math.round((llenos / total) * 100) : 0;
-  const bajo = llenos <= 2;
 
   return (
     <motion.article
@@ -38,11 +44,11 @@ function CategoriaCard({ fila, color, reduce, onRegistrar }) {
       transition={{ duration: 0.2 }}
       className={`${card} relative overflow-hidden p-4`}
     >
-      <span className="absolute inset-x-0 top-0 h-1" style={{ background: color }} />
+      <span className="absolute inset-x-0 top-0 h-1" style={{ background: "var(--borde-fuerte)" }} />
       <div className="flex items-start gap-3">
         <span
-          className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-sm font-black text-white"
-          style={{ background: color }}
+          className="grid h-12 w-12 shrink-0 place-items-center rounded-xl text-sm font-semibold text-[var(--naranja-brillo)]"
+          style={{ background: "var(--superficie)" }}
         >
           {String(fila.nombre).match(/\d+/)?.[0] || "45"}
           <small className="block text-[8px] leading-none">KG</small>
@@ -69,6 +75,12 @@ function CategoriaCard({ fila, color, reduce, onRegistrar }) {
         </div>
       </div>
 
+      <div className="mt-3 text-[11px] font-semibold text-[var(--texto-suave)]">
+        {Number(fila.entradas || 0).toLocaleString("es-CL")} en entradas ·{" "}
+        {Number(fila.salidas || 0).toLocaleString("es-CL")} en salidas ·{" "}
+        {Number(fila.recuperaciones || 0).toLocaleString("es-CL")} en recuperaciones
+      </div>
+
       <div className="mt-3 h-2 overflow-hidden rounded-full bg-[var(--superficie)]">
         <div className="flex h-full">
           <span className="h-full bg-green-500" style={{ width: `${pct}%` }} />
@@ -77,13 +89,20 @@ function CategoriaCard({ fila, color, reduce, onRegistrar }) {
       </div>
 
       <div className="mt-3 flex items-center justify-between gap-2">
-        {bajo ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-orange-500/15 px-2 py-1 text-[10px] font-bold text-[var(--naranja-brillo)]">
-            <GameIcon name="alerta" size={12} /> Stock bajo
-          </span>
-        ) : (
-          <span className="text-[10px] font-semibold text-[var(--texto-suave)]">Saldo estable</span>
-        )}
+        {(() => {
+          const estado = etiquetaEstadoStock(fila);
+          return (
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2 py-1 text-[10px] font-bold"
+              style={{
+                background: estado.tono === "peligro" ? "rgba(239,68,68,.14)" : estado.tono === "advertencia" ? "rgba(255,149,7,.16)" : "rgba(34,197,94,.14)",
+                color: estado.tono === "peligro" ? "#DC2626" : estado.tono === "advertencia" ? "#EA580C" : "#16A34A",
+              }}
+            >
+              <GameIcon name={estado.tono === "peligro" ? "alerta" : estado.tono === "advertencia" ? "alerta" : "check"} size={12} /> {estado.etiqueta}
+            </span>
+          );
+        })()}
         <button
           type="button"
           onClick={() => onRegistrar("COMPRA")}
@@ -98,9 +117,10 @@ function CategoriaCard({ fila, color, reduce, onRegistrar }) {
 
 export default function Bodega({
   fecha, onFecha, detalle, filtroTipo, onFiltroTipo, movimientos = [], categorias = [], ajustes = [],
-  operaciones, cargando, error, onModal, onValidar, onSolicitarAjuste, onVerMovimientos, onActualizado, usuario,
+  operaciones, cargando, error, onModal, onValidar, onSolicitarAjuste, onVerMovimientos, onActualizado, usuario, onIrConteo,
 }) {
   const reduce = useReducedMotion();
+  const historialRef = useRef(null);
   const [registroRapido, setRegistroRapido] = useState(false);
   const [modoJornada, setModoJornada] = useState("completo");
   const [masAbierto, setMasAbierto] = useState(false);
@@ -118,6 +138,22 @@ export default function Bodega({
   const negativos = filas.filter((f) => Number(f.final) < 0 || Number(f.final_lleno) < 0 || Number(f.final_vacio) < 0);
   const principales = operaciones.filter((op) => PRINCIPALES.includes(op.valor));
   const secundarias = operaciones.filter((op) => !PRINCIPALES.includes(op.valor));
+
+  const inventarioFinal = inventario.final ?? totalLlenos + totalVacios;
+  const movimientosPendientes = movimientos.filter((m) => !m.validado);
+  const conteo = detalle?.conteo_fisico || {};
+  const saldosConteo = detalle?.saldos || {};
+  const diferenciasConteo = Object.keys(conteo).reduce((acumulado, slug) => {
+    const fisico = conteo[slug] || {};
+    const saldo = saldosConteo[slug] || {};
+    return acumulado + Math.abs(Number(fisico.LLENO || 0) - Number(saldo.LLENO || 0))
+      + Math.abs(Number(fisico.VACIO || 0) - Number(saldo.VACIO || 0));
+  }, 0);
+  const estadoBodega = negativos.length > 0
+    ? { clave: "crítica", etiqueta: "Crítica", tono: "peligro" }
+    : movimientosPendientes.length > 0 || diferenciasConteo > 0
+      ? { clave: "atención", etiqueta: "Atención", tono: "advertencia" }
+      : { clave: "estable", etiqueta: "Estable", tono: "exito" };
 
   const movimientosVisibles = useMemo(() => {
     if (estadoMov === "pendientes") return movimientos.filter((m) => !m.validado);
@@ -261,8 +297,8 @@ export default function Bodega({
         </div>
       ) : filas.length ? (
         <>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard icono="caja" etiqueta="Inventario final" valor={inventario.final ?? 0} nota={`Jornada ${fecha}`} />
+          <section className={card + " p-5"}>
+            <p className="text-[10px] font-black uppercase tracking-[0.18em] text-[var(--naranja-brillo)]">Mi bodega</p>
             <StatCard icono="check" etiqueta="Cilindros llenos" valor={totalLlenos} nota="Disponibles para entrega" />
             <StatCard icono="gas" etiqueta="Cilindros vacíos" valor={totalVacios} nota="En recuperación" />
             <StatCard icono="alerta" etiqueta="Alertas" valor={negativos.length} nota={negativos.length ? "Saldos negativos" : "Saldos correctos"} />
@@ -386,7 +422,6 @@ export default function Bodega({
                   <CategoriaCard
                     key={fila.categoria}
                     fila={fila}
-                    color={COLORES[String(fila.nombre).match(/\d+/)?.[0]] || categoricalIcon["45"]}
                     reduce={reduce}
                     onRegistrar={onModal}
                   />

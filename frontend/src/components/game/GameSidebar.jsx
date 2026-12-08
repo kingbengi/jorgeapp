@@ -54,7 +54,7 @@ export default function GameSidebar({ modulos, activo, onNavegar, abierto, onCer
 
       <div className="jg-sidebar__pie">
         <div className="jg-row" style={{ gap: 8 }}>
-          <span className="jg-avatar jg-avatar--sm" style={{ background: `linear-gradient(135deg, ${rango.color}, #c2410c)` }}>
+          <span className="jg-avatar jg-avatar--sm" style={{ background: "var(--superficie)" }}>
             {foto ? <img src={foto} alt="" /> : iniciales(usuario?.nombre || "JG")}
           </span>
           <span>

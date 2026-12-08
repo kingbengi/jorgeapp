@@ -41,6 +41,10 @@ import {
   Pencil,
   Trash2,
   Plus,
+  Download,
+  List,
+  RefreshCw,
+  Search,
 } from "lucide-react";
 
 const MAPA = {
@@ -117,6 +121,10 @@ const MAPA = {
   camara: Camera,
   camera: Camera,
   galeria: ImageIcon,
+  tabla: List,
+  buscar: Search,
+  descargar: Download,
+  recargar: RefreshCw,
 };
 
 export default function GameIcon({ name, size = 20, className = "", ...props }) {

@@ -76,7 +76,7 @@ export const MODULOS = [
   { id: "capacitaciones", etiqueta: "Aprender", corta: "Aprender", icono: "libro", grupo: "PRINCIPAL" },
   { id: "perfil", etiqueta: "Mi personaje", corta: "Yo", icono: "usuario", grupo: "PRINCIPAL" },
   { id: "movimientos", etiqueta: "Movimientos", corta: "Movs", icono: "flecha", grupo: "MÁS" },
-  { id: "flota", etiqueta: "Camiones", corta: "Camiones", icono: "camion", grupo: "MÁS" },
+  { id: "flota", etiqueta: "Vehículos", corta: "Vehículos", icono: "camion", grupo: "MÁS" },
   { id: "logros", etiqueta: "Mis logros", corta: "Logros", icono: "medalla", grupo: "MÁS" },
   { id: "pjg", etiqueta: "Mis puntos", corta: "Puntos", icono: "moneda", grupo: "MÁS" },
   { id: "clasificacion", etiqueta: "Ranking", corta: "Ranking", icono: "trofeo", grupo: "MÁS" },

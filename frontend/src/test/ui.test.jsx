@@ -52,6 +52,7 @@ import PanelBodega from "../panels/Bodega";
 import PanelConteoBodega from "../panels/ConteoBodega";
 import PanelPerfil from "../panels/Perfil";
 import PanelInicioSimple from "../panels/InicioSimple";
+import PanelFlota from "../panels/Flota";
 import {
   actualizarMiPerfil,
   listarCamiones,
@@ -552,5 +553,19 @@ describe("vista simple de Gustavo", () => {
     await waitFor(() => expect(screen.getByText("Últimos movimientos")).toBeInTheDocument());
     expect(screen.queryByText(/XP/)).not.toBeInTheDocument();
     expect(screen.queryByText(/PJG/)).not.toBeInTheDocument();
+  });
+});
+
+describe("fotos de vehículos", () => {
+  it("permite tomar la foto con la cámara o elegirla desde la galería", async () => {
+    listarCamiones.mockResolvedValue({
+      results: [{ id: 1, patente: "ABC123", estado: "OPERATIVO", activo: true }],
+    });
+    render(<PanelFlota usuario={{ nombre: "Gustavo", roles: [], es_gustavo: true }} />);
+
+    fireEvent.click(await screen.findByRole("button", { name: "Foto" }));
+
+    expect(screen.getByLabelText("Tomar foto del vehículo con la cámara")).toBeInTheDocument();
+    expect(screen.getByLabelText("Elegir foto del vehículo desde la galería")).toBeInTheDocument();
   });
 });

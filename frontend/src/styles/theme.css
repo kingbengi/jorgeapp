@@ -1,45 +1,23 @@
-/* Paleta JORGEGAS — rediseño minimalista game style (modo claro). */
-[data-theme="light"] {
-  --naranja: #ff7900;
-  --naranja-brillo: #ff7900;
-  --naranja-oscuro: #e56700;
-  --degradado-naranja: linear-gradient(135deg, #ff9500 0%, #ff7900 50%, #e56700 100%);
-  --degradado-naranja-suave: linear-gradient(135deg, rgba(255, 121, 0, 0.18), rgba(255, 121, 0, 0.04));
+/* Ajustes de tema que complementan tokens.css.
+   La paleta se define en tokens.css; aquí sólo se afinan detalles de lectura. */
 
-  --fondo: #f8f9fb;
-  --fondo-2: #f1f3f7;
-  --tarjeta: #ffffff;
-  --superficie: #f8f9fb;
-  --borde: rgba(32, 36, 43, 0.1);
-  --borde-fuerte: rgba(255, 121, 0, 0.45);
-
-  --exito: #22c55e;
-  --peligro: #ef4444;
-  --info: #38bdf8;
-  --oro: #ffc107;
-  --xp: #8b5cf6;
-
-  --texto: #20242b;
-  --texto-suave: #667085;
-  --texto-inverso: #ffffff;
-
-  --sombra: 0 12px 32px rgba(16, 24, 40, 0.08);
-  --sombra-suave: 0 6px 20px rgba(16, 24, 40, 0.06);
-  --brillo: 0 0 0 1px rgba(255, 121, 0, 0.08), 0 0 20px rgba(255, 121, 0, 0.06);
+[data-theme="light"] .jg-muted {
+  color: var(--texto-suave);
 }
 
-/* Tipografía y superficie base del nuevo sistema. */
-body {
-  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
-  color: var(--texto);
-  background: var(--fondo);
+[data-theme="light"] .jg-chip--xp {
+  color: var(--xp);
 }
 
-/* Ajustes puntuales para que los componentes existentes respeten el tema claro. */
-[data-theme="light"] .jg-bienvenida__progreso header strong { color: #7c3aed; }
-[data-theme="light"] .jg-barra--xp > span { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
-[data-theme="light"] .jg-muted { color: var(--texto-suave); }
-[data-theme="light"] .jg-chip { color: var(--texto); }
-[data-theme="light"] .jg-chip--xp { color: #7c3aed; background: rgba(139, 92, 246, 0.1); border-color: rgba(139, 92, 246, 0.25); }
-[data-theme="light"] .jg-chip--oro { color: #b45309; background: rgba(255, 193, 7, 0.12); border-color: rgba(255, 193, 7, 0.3); }
-[data-theme="light"] .jg-chip--exito { color: #15803d; background: rgba(34, 197, 94, 0.12); border-color: rgba(34, 197, 94, 0.3); }
+[data-theme="light"] .jg-chip--oro {
+  color: var(--oro);
+}
+
+[data-theme="light"] .jg-chip--exito {
+  color: var(--exito);
+}
+
+[data-theme="light"] input::placeholder,
+[data-theme="light"] textarea::placeholder {
+  color: #a1a1a6;
+}
