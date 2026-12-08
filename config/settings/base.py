@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "auditoria",
     "estadisticas",
     "capacitaciones",
+    "pedidos",
 ]
 
 MIDDLEWARE = [
@@ -107,6 +108,10 @@ if not EMAIL_PROVIDER:
 DEFAULT_FROM_EMAIL = os.environ.get(
     "JORGEGAS_EMAIL_FROM", "JorgeGas <no-reply@jorgegas.cl>"
 )
+# Secreto compartido con Chatfuel: se exige como
+# ``Authorization: Bearer <CHATFUEL_API_KEY>`` en POST /api/pedidos/.
+# Sin esta variable el endpoint rechaza todas las solicitudes (503).
+CHATFUEL_API_KEY = os.environ.get("CHATFUEL_API_KEY", "")
 BREVO_API_KEY = os.environ.get("BREVO_API_KEY", "")
 RESEND_API_KEY = os.environ.get("RESEND_API_KEY", "")
 SENDGRID_API_KEY = os.environ.get("SENDGRID_API_KEY", "")
